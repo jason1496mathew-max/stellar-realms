@@ -1,0 +1,370 @@
+{
+  "description": "Shared test vectors. TypeScript rules (web/src/rules) generate and pass them; Rust contracts (contracts/*) pass the same file.",
+  "seedVectors": [
+    {
+      "player": "GBDYCFCNCE4M5PPXHCQI5KQR5WOTTFAOPHY2NQJJKYAI6OL7KKVW76IQ",
+      "questId": 1,
+      "seed": "6244302418b4ea5deb29316dd100fe89fc65bf6447aa39f57b18863155f73501"
+    },
+    {
+      "player": "GBDYCFCNCE4M5PPXHCQI5KQR5WOTTFAOPHY2NQJJKYAI6OL7KKVW76IQ",
+      "questId": 7,
+      "seed": "df9140b11d44104d85e3b22674d10a7016909338634b9fbd8ca6dd0dc58fb61b"
+    },
+    {
+      "player": "GBI5NPE75FK6OY3YOUIDM24ORVIYZ3ON4OJREBAY2R5KGC7KS2AWYRSH",
+      "questId": 1,
+      "seed": "7f1ca6ee73a9f6ebbe51c6753e79acb2fcc9ed29a94a13d76fa73c31e0e7d139"
+    },
+    {
+      "player": "GCLVWQ2BNNLWS36TDNY74M5QAEL3JAWNT5VYSLL5NO5SPJWMCAEJPDOM",
+      "questId": 2,
+      "seed": "0c3dfdd673c143224e3dd4073d4bd70b100d5e1f2a916cdbf7d8e0603abff515"
+    },
+    {
+      "player": "GD6374RJ6HMZEG3D6V5MZPAIYRC24O6IDRUHLMJHDZMPNHGKVNG6Z2SQ",
+      "questId": 1,
+      "seed": "7706b2fbf8081d774ff7d0a8db199efef063a3e8d19f45f8b29d1d54f09f91fe"
+    }
+  ],
+  "bossVectors": [
+    {
+      "name": "winning_strategy_A_quest_1",
+      "player": "GBDYCFCNCE4M5PPXHCQI5KQR5WOTTFAOPHY2NQJJKYAI6OL7KKVW76IQ",
+      "questId": 1,
+      "moves": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "expected": true
+    },
+    {
+      "name": "winning_strategy_B_quest_7",
+      "player": "GBI5NPE75FK6OY3YOUIDM24ORVIYZ3ON4OJREBAY2R5KGC7KS2AWYRSH",
+      "questId": 7,
+      "moves": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "expected": true
+    },
+    {
+      "name": "A_moves_fail_for_B_quest_1",
+      "player": "GBI5NPE75FK6OY3YOUIDM24ORVIYZ3ON4OJREBAY2R5KGC7KS2AWYRSH",
+      "questId": 1,
+      "moves": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "expected": false
+    },
+    {
+      "name": "attack_every_turn_loses",
+      "player": "GBDYCFCNCE4M5PPXHCQI5KQR5WOTTFAOPHY2NQJJKYAI6OL7KKVW76IQ",
+      "questId": 1,
+      "moves": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": false
+    },
+    {
+      "name": "block_every_turn_loses",
+      "player": "GBDYCFCNCE4M5PPXHCQI5KQR5WOTTFAOPHY2NQJJKYAI6OL7KKVW76IQ",
+      "questId": 1,
+      "moves": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "expected": false
+    },
+    {
+      "name": "moves_after_victory",
+      "player": "GBDYCFCNCE4M5PPXHCQI5KQR5WOTTFAOPHY2NQJJKYAI6OL7KKVW76IQ",
+      "questId": 1,
+      "moves": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "expected": false
+    },
+    {
+      "name": "unfinished_fight",
+      "player": "GBDYCFCNCE4M5PPXHCQI5KQR5WOTTFAOPHY2NQJJKYAI6OL7KKVW76IQ",
+      "questId": 1,
+      "moves": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "expected": false
+    },
+    {
+      "name": "empty_moves",
+      "player": "GBDYCFCNCE4M5PPXHCQI5KQR5WOTTFAOPHY2NQJJKYAI6OL7KKVW76IQ",
+      "questId": 1,
+      "moves": [],
+      "expected": false
+    },
+    {
+      "name": "too_many_moves",
+      "player": "GBDYCFCNCE4M5PPXHCQI5KQR5WOTTFAOPHY2NQJJKYAI6OL7KKVW76IQ",
+      "questId": 1,
+      "moves": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": false
+    },
+    {
+      "name": "unknown_move_value",
+      "player": "GBDYCFCNCE4M5PPXHCQI5KQR5WOTTFAOPHY2NQJJKYAI6OL7KKVW76IQ",
+      "questId": 1,
+      "moves": [
+        2
+      ],
+      "expected": false
+    }
+  ],
+  "puzzleVectors": [
+    {
+      "name": "winning_solution_A2_quest_2",
+      "player": "GCLVWQ2BNNLWS36TDNY74M5QAEL3JAWNT5VYSLL5NO5SPJWMCAEJPDOM",
+      "questId": 2,
+      "moves": [
+        0,
+        1,
+        2,
+        3,
+        6,
+        7
+      ],
+      "values": [
+        13,
+        2,
+        14,
+        15,
+        16,
+        14,
+        8,
+        15
+      ],
+      "target": 67,
+      "expected": true
+    },
+    {
+      "name": "winning_solution_B_quest_1",
+      "player": "GBI5NPE75FK6OY3YOUIDM24ORVIYZ3ON4OJREBAY2R5KGC7KS2AWYRSH",
+      "questId": 1,
+      "moves": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7
+      ],
+      "values": [
+        8,
+        9,
+        7,
+        19,
+        16,
+        10,
+        7,
+        16
+      ],
+      "target": 85,
+      "expected": true
+    },
+    {
+      "name": "A2_moves_fail_for_B2_quest_2",
+      "player": "GD6374RJ6HMZEG3D6V5MZPAIYRC24O6IDRUHLMJHDZMPNHGKVNG6Z2SQ",
+      "questId": 2,
+      "moves": [
+        0,
+        1,
+        2,
+        3,
+        6,
+        7
+      ],
+      "expected": false
+    },
+    {
+      "name": "wrong_sum",
+      "player": "GCLVWQ2BNNLWS36TDNY74M5QAEL3JAWNT5VYSLL5NO5SPJWMCAEJPDOM",
+      "questId": 2,
+      "moves": [
+        0,
+        1,
+        2,
+        3,
+        6
+      ],
+      "expected": false
+    },
+    {
+      "name": "empty_moves",
+      "player": "GCLVWQ2BNNLWS36TDNY74M5QAEL3JAWNT5VYSLL5NO5SPJWMCAEJPDOM",
+      "questId": 2,
+      "moves": [],
+      "expected": false
+    },
+    {
+      "name": "duplicate_rune",
+      "player": "GCLVWQ2BNNLWS36TDNY74M5QAEL3JAWNT5VYSLL5NO5SPJWMCAEJPDOM",
+      "questId": 2,
+      "moves": [
+        0,
+        1,
+        2,
+        3,
+        6,
+        7,
+        0
+      ],
+      "expected": false
+    },
+    {
+      "name": "unknown_rune_index",
+      "player": "GCLVWQ2BNNLWS36TDNY74M5QAEL3JAWNT5VYSLL5NO5SPJWMCAEJPDOM",
+      "questId": 2,
+      "moves": [
+        8
+      ],
+      "expected": false
+    },
+    {
+      "name": "too_many_moves",
+      "player": "GCLVWQ2BNNLWS36TDNY74M5QAEL3JAWNT5VYSLL5NO5SPJWMCAEJPDOM",
+      "questId": 2,
+      "moves": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        0
+      ],
+      "expected": false
+    }
+  ],
+  "pairVectors": [
+    {
+      "game": "boss",
+      "playerA": "GBDYCFCNCE4M5PPXHCQI5KQR5WOTTFAOPHY2NQJJKYAI6OL7KKVW76IQ",
+      "playerB": "GBI5NPE75FK6OY3YOUIDM24ORVIYZ3ON4OJREBAY2R5KGC7KS2AWYRSH",
+      "questId": 1,
+      "movesA": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "game": "puzzle",
+      "playerA": "GCLVWQ2BNNLWS36TDNY74M5QAEL3JAWNT5VYSLL5NO5SPJWMCAEJPDOM",
+      "playerB": "GD6374RJ6HMZEG3D6V5MZPAIYRC24O6IDRUHLMJHDZMPNHGKVNG6Z2SQ",
+      "questId": 1,
+      "movesA": [
+        0,
+        1,
+        4,
+        7
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Rust / contract build output
+target/
+contracts/**/target/
+**/*.wasm
+!.github/**
+.env
+.env.*
+*.pem
+*.key
+
+# Web
+web/node_modules/
+web/dist/
+web/.vite/
+
+# Logs / OS / editor
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
