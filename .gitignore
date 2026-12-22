@@ -5,6 +5,7 @@ contracts/**/target/
 !.github/**
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 
@@ -12,6 +13,7 @@ contracts/**/target/
 web/node_modules/
 web/dist/
 web/.vite/
+*.tsbuildinfo
 
 # Logs / OS / editor
 *.log
