@@ -3,9 +3,7 @@ extern crate std;
 use super::*;
 use soroban_sdk::testutils::{Address as _, Events as _, Ledger as _, MockAuth, MockAuthInvoke};
 use soroban_sdk::token::{StellarAssetClient, TokenClient};
-use soroban_sdk::{
-    contract, contractimpl, Address, Env, Event, IntoVal, String, Symbol, Val, Vec,
-};
+use soroban_sdk::{contract, contractimpl, Address, Env, Event, IntoVal, String, Val, Vec};
 
 // ---------------------------------------------------------------------------
 // helpers
@@ -50,7 +48,11 @@ fn vec_to_std(v: &Vec<u32>) -> std::vec::Vec<u32> {
 fn boss_winning_moves(seed: &[u8; 32]) -> std::vec::Vec<u32> {
     let mut moves = std::vec::Vec::new();
     for turn in 0..14usize {
-        moves.push(if boss_rules::is_heavy(seed, turn) { 1 } else { 0 });
+        moves.push(if boss_rules::is_heavy(seed, turn) {
+            1
+        } else {
+            0
+        });
         if boss_rules::boss_win(seed, &moves) {
             return moves;
         }
@@ -78,27 +80,15 @@ fn find_14_move_win(seed: &[u8; 32]) -> Option<std::vec::Vec<u32>> {
     None
 }
 
-fn register_boss_quest(
-    env: &Env,
-    client: &RegistryClient,
-    creator: &Address,
-) -> (u32, Address) {
+fn register_boss_quest(env: &Env, client: &RegistryClient, creator: &Address) -> (u32, Address) {
     let rules = env.register(boss_rules::BossRules, ());
-    let id = client
-        .register_quest(creator, &rules, &String::from_str(env, "Stellar Realms"))
-        .unwrap();
+    let id = client.register_quest(creator, &rules, &String::from_str(env, "Stellar Realms"));
     (id, rules)
 }
 
-fn register_puzzle_quest(
-    env: &Env,
-    client: &RegistryClient,
-    creator: &Address,
-) -> (u32, Address) {
+fn register_puzzle_quest(env: &Env, client: &RegistryClient, creator: &Address) -> (u32, Address) {
     let rules = env.register(puzzle_rules::PuzzleRules, ());
-    let id = client
-        .register_quest(creator, &rules, &String::from_str(env, "Rune Sum"))
-        .unwrap();
+    let id = client.register_quest(creator, &rules, &String::from_str(env, "Rune Sum"));
     (id, rules)
 }
 
@@ -109,7 +99,7 @@ fn claim_boss_item(env: &Env, client: &RegistryClient) -> (u32, u32) {
     let (quest_id, _rules) = register_boss_quest(env, client, &creator);
     let seed = boss_rules::compute_seed(env, &player, quest_id);
     let moves = to_vec32(env, &boss_winning_moves(&seed));
-    let item_id = client.claim(&player, &quest_id, &moves).unwrap();
+    let item_id = client.claim(&player, &quest_id, &moves);
     (quest_id, item_id)
 }
 
@@ -122,9 +112,15 @@ fn assert_event<E: Event>(env: &Env, registry: &Address, event: &E) {
     );
 }
 
-fn assert_invalid(res: Result<Result<u32, RegistryError>, Result<soroban_sdk::InvokeError, soroban_sdk::InvokeError>>) {
+/// Type returned by `RegistryClient::try_claim` (soroban-sdk 30 generated client).
+type ClaimResult = Result<
+    Result<u32, soroban_sdk::ConversionError>,
+    Result<RegistryError, soroban_sdk::InvokeError>,
+>;
+
+fn assert_invalid(res: ClaimResult) {
     assert!(
-        matches!(res, Err(Ok(RegistryError::InvalidMoves))),
+        matches!(&res, Err(Ok(RegistryError::InvalidMoves))),
         "expected InvalidMoves, got {:?}",
         res
     );
@@ -175,26 +171,22 @@ fn register_quest_starts_unverified_and_admin_can_verify() {
     let creator = Address::generate(&env);
     let rules = env.register(boss_rules::BossRules, ());
 
-    let id = client
-        .register_quest(&creator, &rules, &String::from_str(&env, "Boss"))
-        .unwrap();
+    let id = client.register_quest(&creator, &rules, &String::from_str(&env, "Boss"));
     assert_eq!(id, 1);
-    let quest = client.get_quest(&id).unwrap();
+    let quest = client.get_quest(&id);
     assert_eq!(quest.id, 1);
     assert_eq!(quest.creator, creator);
     assert_eq!(quest.rules, rules);
     assert_eq!(quest.title, String::from_str(&env, "Boss"));
     assert!(!quest.verified);
 
-    client.set_verified(&id, &true).unwrap();
-    assert!(client.get_quest(&id).unwrap().verified);
-    client.set_verified(&id, &false).unwrap();
-    assert!(!client.get_quest(&id).unwrap().verified);
+    client.set_verified(&id, &true);
+    assert!(client.get_quest(&id).verified);
+    client.set_verified(&id, &false);
+    assert!(!client.get_quest(&id).verified);
 
     // Quest ids increment.
-    let id2 = client
-        .register_quest(&creator, &rules, &String::from_str(&env, "Second"))
-        .unwrap();
+    let id2 = client.register_quest(&creator, &rules, &String::from_str(&env, "Second"));
     assert_eq!(id2, 2);
     let _ = admin;
 }
@@ -228,10 +220,10 @@ fn winning_boss_claim_mints_item() {
     assert!(moves.len() <= 11);
     let moves_vec = to_vec32(&env, &moves);
 
-    let item_id = client.claim(&player, &quest_id, &moves_vec).unwrap();
+    let item_id = client.claim(&player, &quest_id, &moves_vec);
     assert_eq!(item_id, 1);
 
-    let item = client.get_item(&item_id).unwrap();
+    let item = client.get_item(&item_id);
     assert_eq!(item.id, 1);
     assert_eq!(item.quest_id, quest_id);
     assert_eq!(item.rules, rules);
@@ -305,9 +297,7 @@ fn losing_empty_oversized_unknown_unfinished_and_after_victory_moves_are_rejecte
         Err(Ok(RegistryError::ItemNotFound))
     ));
     // The next item id is still 1.
-    let item_id = client
-        .claim(&player, &quest_id, &to_vec32(&env, &win))
-        .unwrap();
+    let item_id = client.claim(&player, &quest_id, &to_vec32(&env, &win));
     assert_eq!(item_id, 1);
 }
 
@@ -322,7 +312,7 @@ fn second_claim_by_same_wallet_fails_but_other_wallets_can_claim() {
     let seed = boss_rules::compute_seed(&env, &player, quest_id);
     let moves = to_vec32(&env, &boss_winning_moves(&seed));
 
-    let first = client.claim(&player, &quest_id, &moves).unwrap();
+    let first = client.claim(&player, &quest_id, &moves);
     assert_eq!(first, 1);
     assert!(matches!(
         client.try_claim(&player, &quest_id, &moves),
@@ -337,7 +327,7 @@ fn second_claim_by_same_wallet_fails_but_other_wallets_can_claim() {
     // A different wallet can win its own item on the same quest.
     let other_seed = boss_rules::compute_seed(&env, &other, quest_id);
     let other_moves = to_vec32(&env, &boss_winning_moves(&other_seed));
-    let second = client.claim(&other, &quest_id, &other_moves).unwrap();
+    let second = client.claim(&other, &quest_id, &other_moves);
     assert_eq!(second, 2);
 
     // The same wallet can claim on a different quest.
@@ -350,9 +340,7 @@ fn second_claim_by_same_wallet_fails_but_other_wallets_can_claim() {
             puzzle_moves.push(i);
         }
     }
-    let third = client
-        .claim(&player, &quest2, &to_vec32(&env, &puzzle_moves))
-        .unwrap();
+    let third = client.claim(&player, &quest2, &to_vec32(&env, &puzzle_moves));
     assert_eq!(third, 3);
 }
 
@@ -407,13 +395,11 @@ fn fixed_pair_of_players_a_moves_fail_for_b_both_games() {
         } else {
             env.register(puzzle_rules::PuzzleRules, ())
         };
-        let id = client
-            .register_quest(&creator, &rules, &String::from_str(&env, "Pair Quest"))
-            .unwrap();
+        let id = client.register_quest(&creator, &rules, &String::from_str(&env, "Pair Quest"));
         assert_eq!(id, quest_id, "registry quest id must match vector");
 
         // A's moves win for A.
-        let item_a = client.claim(&a, &quest_id, &moves).unwrap();
+        let item_a = client.claim(&a, &quest_id, &moves);
         assert_eq!(item_a, 1);
 
         // The same moves fail for B.
@@ -440,24 +426,18 @@ fn new_rules_contract_works_without_registry_change() {
 
     // A brand new rules contract that accepts anything.
     let accept = env.register(AcceptAllRules, ());
-    let q_accept = client
-        .register_quest(&creator, &accept, &String::from_str(&env, "Accept"))
-        .unwrap();
-    let item = client.claim(&player, &q_accept, &moves).unwrap();
+    let q_accept = client.register_quest(&creator, &accept, &String::from_str(&env, "Accept"));
+    let item = client.claim(&player, &q_accept, &moves);
     assert_eq!(item, 1);
 
     // A rules contract that rejects anything.
     let reject = env.register(RejectAllRules, ());
-    let q_reject = client
-        .register_quest(&creator, &reject, &String::from_str(&env, "Reject"))
-        .unwrap();
+    let q_reject = client.register_quest(&creator, &reject, &String::from_str(&env, "Reject"));
     assert_invalid(client.try_claim(&player, &q_reject, &moves));
 
     // A rules contract that panics is treated as a rejection, not a crash.
     let panic_rules = env.register(PanicRules, ());
-    let q_panic = client
-        .register_quest(&creator, &panic_rules, &String::from_str(&env, "Panic"))
-        .unwrap();
+    let q_panic = client.register_quest(&creator, &panic_rules, &String::from_str(&env, "Panic"));
     assert_invalid(client.try_claim(&player, &q_panic, &moves));
 
     // Only the accepted quest minted an item.
@@ -487,10 +467,8 @@ fn puzzle_quest_claims_through_registry() {
     wrong.pop();
     assert_invalid(client.try_claim(&player, &quest_id, &to_vec32(&env, &wrong)));
     // Correct solution mints.
-    let item_id = client
-        .claim(&player, &quest_id, &to_vec32(&env, &solution))
-        .unwrap();
-    let item = client.get_item(&item_id).unwrap();
+    let item_id = client.claim(&player, &quest_id, &to_vec32(&env, &solution));
+    let item = client.get_item(&item_id);
     assert_eq!(vec_to_std(&item.moves), solution);
 }
 
@@ -547,12 +525,12 @@ fn owner_can_transfer_and_history_grows() {
     let env = Env::default();
     let (_admin, _token, registry, client) = setup(&env);
     let (quest_id, item_id) = claim_boss_item(&env, &client);
-    let item = client.get_item(&item_id).unwrap();
+    let item = client.get_item(&item_id);
     let owner = item.owner.clone();
     let next = Address::generate(&env);
 
-    client.transfer(&owner, &next, &item_id).unwrap();
-    let item = client.get_item(&item_id).unwrap();
+    client.transfer(&owner, &next, &item_id);
+    let item = client.get_item(&item_id);
     assert_eq!(item.original_earner, owner);
     assert_eq!(item.owner, next);
     assert_eq!(item.history.len(), 2);
@@ -576,7 +554,7 @@ fn unauthorised_transfer_fails() {
     let env = Env::default();
     let (_admin, _token, registry, client) = setup(&env);
     let (_quest_id, item_id) = claim_boss_item(&env, &client);
-    let owner = client.get_item(&item_id).unwrap().owner;
+    let owner = client.get_item(&item_id).owner;
     let attacker = Address::generate(&env);
 
     // Only the attacker signs; the contract requires `from` (the owner) to sign.
@@ -594,7 +572,7 @@ fn unauthorised_transfer_fails() {
     assert!(res.is_err(), "transfer without owner auth must fail");
 
     // Owner is unchanged.
-    let item = client.get_item(&item_id).unwrap();
+    let item = client.get_item(&item_id);
     assert_eq!(item.owner, owner);
     assert_eq!(item.history.len(), 1);
 }
@@ -604,13 +582,13 @@ fn transfer_cancels_listing() {
     let env = Env::default();
     let (_admin, _token, _registry, client) = setup(&env);
     let (_quest_id, item_id) = claim_boss_item(&env, &client);
-    let owner = client.get_item(&item_id).unwrap().owner;
+    let owner = client.get_item(&item_id).owner;
     let buyer = Address::generate(&env);
     let next = Address::generate(&env);
     mint(&env, &_token, &buyer, 1000);
 
-    client.list(&owner, &item_id, &100).unwrap();
-    client.transfer(&owner, &next, &item_id).unwrap();
+    client.list(&owner, &item_id, &100);
+    client.transfer(&owner, &next, &item_id);
 
     // The listing is gone: cancel says NotListed, and buy fails.
     assert!(matches!(
@@ -621,7 +599,7 @@ fn transfer_cancels_listing() {
         client.try_buy(&buyer, &item_id, &100),
         Err(Ok(RegistryError::NotListed))
     ));
-    assert_eq!(client.get_item(&item_id).unwrap().owner, next);
+    assert_eq!(client.get_item(&item_id).owner, next);
     assert_eq!(balance(&env, &_token, &buyer), 1000);
 }
 
@@ -632,16 +610,16 @@ fn history_keeps_only_the_last_10_owners() {
     let (_quest_id, item_id) = claim_boss_item(&env, &client);
 
     let mut owners = std::vec::Vec::new();
-    let first = client.get_item(&item_id).unwrap().owner;
+    let first = client.get_item(&item_id).owner;
     owners.push(first);
     for _ in 0..11 {
         let next = Address::generate(&env);
-        let current = client.get_item(&item_id).unwrap().owner;
-        client.transfer(&current, &next, &item_id).unwrap();
+        let current = client.get_item(&item_id).owner;
+        client.transfer(&current, &next, &item_id);
         owners.push(next);
     }
 
-    let item = client.get_item(&item_id).unwrap();
+    let item = client.get_item(&item_id);
     assert_eq!(item.history.len(), 10);
     // Keep the last 10: owners[2..=11].
     for (i, expected) in owners.iter().skip(2).enumerate() {
@@ -660,11 +638,11 @@ fn list_and_buy_pays_seller_and_changes_owner_in_one_call() {
     let env = Env::default();
     let (_admin, token, registry, client) = setup(&env);
     let (_quest_id, item_id) = claim_boss_item(&env, &client);
-    let seller = client.get_item(&item_id).unwrap().owner;
+    let seller = client.get_item(&item_id).owner;
     let buyer = Address::generate(&env);
     mint(&env, &token, &buyer, 1000);
 
-    client.list(&seller, &item_id, &250).unwrap();
+    client.list(&seller, &item_id, &250);
     assert_event(
         &env,
         &registry,
@@ -681,13 +659,13 @@ fn list_and_buy_pays_seller_and_changes_owner_in_one_call() {
         Err(Ok(RegistryError::PriceMismatch))
     ));
     assert_eq!(balance(&env, &token, &buyer), 1000);
-    assert_eq!(client.get_item(&item_id).unwrap().owner, seller);
+    assert_eq!(client.get_item(&item_id).owner, seller);
 
-    client.buy(&buyer, &item_id, &250).unwrap();
+    client.buy(&buyer, &item_id, &250);
     assert_eq!(balance(&env, &token, &buyer), 750);
     assert_eq!(balance(&env, &token, &seller), 250);
 
-    let item = client.get_item(&item_id).unwrap();
+    let item = client.get_item(&item_id);
     assert_eq!(item.owner, buyer);
     assert_eq!(item.original_earner, seller);
     assert_eq!(item.history.len(), 2);
@@ -720,12 +698,12 @@ fn buying_a_cancelled_listing_fails() {
     let env = Env::default();
     let (_admin, token, registry, client) = setup(&env);
     let (_quest_id, item_id) = claim_boss_item(&env, &client);
-    let seller = client.get_item(&item_id).unwrap().owner;
+    let seller = client.get_item(&item_id).owner;
     let buyer = Address::generate(&env);
     mint(&env, &token, &buyer, 1000);
 
-    client.list(&seller, &item_id, &100).unwrap();
-    client.cancel(&seller, &item_id).unwrap();
+    client.list(&seller, &item_id, &100);
+    client.cancel(&seller, &item_id);
     assert_event(
         &env,
         &registry,
@@ -741,7 +719,7 @@ fn buying_a_cancelled_listing_fails() {
     ));
     assert_eq!(balance(&env, &token, &buyer), 1000);
     assert_eq!(balance(&env, &token, &seller), 0);
-    assert_eq!(client.get_item(&item_id).unwrap().owner, seller);
+    assert_eq!(client.get_item(&item_id).owner, seller);
 }
 
 #[test]
@@ -749,16 +727,16 @@ fn buying_with_insufficient_balance_fails() {
     let env = Env::default();
     let (_admin, token, _registry, client) = setup(&env);
     let (_quest_id, item_id) = claim_boss_item(&env, &client);
-    let seller = client.get_item(&item_id).unwrap().owner;
+    let seller = client.get_item(&item_id).owner;
     let buyer = Address::generate(&env);
     // Buyer has no tokens.
     assert_eq!(balance(&env, &token, &buyer), 0);
 
-    client.list(&seller, &item_id, &100).unwrap();
+    client.list(&seller, &item_id, &100);
     let res = client.try_buy(&buyer, &item_id, &100);
     assert!(res.is_err(), "buy with no balance must fail");
     // Nothing changed.
-    let item = client.get_item(&item_id).unwrap();
+    let item = client.get_item(&item_id);
     assert_eq!(item.owner, seller);
     assert_eq!(item.history.len(), 1);
     assert_eq!(balance(&env, &token, &buyer), 0);
@@ -769,7 +747,7 @@ fn list_and_cancel_validation() {
     let env = Env::default();
     let (_admin, _token, _registry, client) = setup(&env);
     let (_quest_id, item_id) = claim_boss_item(&env, &client);
-    let owner = client.get_item(&item_id).unwrap().owner;
+    let owner = client.get_item(&item_id).owner;
     let other = Address::generate(&env);
 
     // Bad prices.
@@ -786,13 +764,15 @@ fn list_and_cancel_validation() {
         client.try_list(&other, &item_id, &10),
         Err(Ok(RegistryError::NotOwner))
     ));
-    assert!(matches!(
-        client.try_cancel(&other, &item_id),
-        Err(Ok(RegistryError::NotListed)) // not listed yet -> NotListed checked after owner? see below
-    ) || matches!(
-        client.try_cancel(&other, &item_id),
-        Err(Ok(RegistryError::NotOwner))
-    ));
+    assert!(
+        matches!(
+            client.try_cancel(&other, &item_id),
+            Err(Ok(RegistryError::NotListed)) // not listed yet -> NotListed checked after owner? see below
+        ) || matches!(
+            client.try_cancel(&other, &item_id),
+            Err(Ok(RegistryError::NotOwner))
+        )
+    );
 
     // Cancel before listing.
     assert!(matches!(
@@ -801,15 +781,15 @@ fn list_and_cancel_validation() {
     ));
 
     // Listed by owner: a different address cannot cancel.
-    client.list(&owner, &item_id, &10).unwrap();
+    client.list(&owner, &item_id, &10);
     assert!(matches!(
         client.try_cancel(&other, &item_id),
         Err(Ok(RegistryError::NotOwner))
     ));
     // Owner can cancel.
-    client.cancel(&owner, &item_id).unwrap();
+    client.cancel(&owner, &item_id);
     // And listing again works.
-    client.list(&owner, &item_id, &10).unwrap();
+    client.list(&owner, &item_id, &10);
 }
 
 // ---------------------------------------------------------------------------
@@ -830,9 +810,7 @@ fn measure_cpu_and_memory_of_14_move_claim() {
 
     let mut budget = env.cost_estimate().budget();
     budget.reset_tracker();
-    let item_id = client
-        .claim(&player, &quest_id, &to_vec32(&env, &moves14))
-        .unwrap();
+    let item_id = client.claim(&player, &quest_id, &to_vec32(&env, &moves14));
     let cpu = env.cost_estimate().budget().cpu_instruction_cost();
     let mem = env.cost_estimate().budget().memory_bytes_cost();
     std::println!(
