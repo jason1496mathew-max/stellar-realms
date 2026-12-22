@@ -103,6 +103,9 @@ fn claim_boss_item(env: &Env, client: &RegistryClient) -> (u32, u32) {
     (quest_id, item_id)
 }
 
+/// Check that `event` was emitted by `registry`.
+/// In soroban-sdk 30, each contract call clears the event buffer, so call this
+/// immediately after the call that should emit the event.
 fn assert_event<E: Event>(env: &Env, registry: &Address, event: &E) {
     let expected = event.to_xdr(env, registry);
     let actual = env.events().all().filter_by_contract(registry);
@@ -223,17 +226,7 @@ fn winning_boss_claim_mints_item() {
     let item_id = client.claim(&player, &quest_id, &moves_vec);
     assert_eq!(item_id, 1);
 
-    let item = client.get_item(&item_id);
-    assert_eq!(item.id, 1);
-    assert_eq!(item.quest_id, quest_id);
-    assert_eq!(item.rules, rules);
-    assert_eq!(item.original_earner, player);
-    assert_eq!(item.owner, player);
-    assert_eq!(item.timestamp, 1_700_000_000);
-    assert_eq!(item.moves, moves_vec);
-    assert_eq!(item.history.len(), 1);
-    assert_eq!(item.history.get(0).unwrap(), player);
-
+    // Check events and auths right after claim: later contract calls replace them.
     assert_event(
         &env,
         &registry,
@@ -250,6 +243,17 @@ fn winning_boss_claim_mints_item() {
         auths.iter().any(|(addr, _)| addr == &player),
         "player auth was not required"
     );
+
+    let item = client.get_item(&item_id);
+    assert_eq!(item.id, 1);
+    assert_eq!(item.quest_id, quest_id);
+    assert_eq!(item.rules, rules);
+    assert_eq!(item.original_earner, player);
+    assert_eq!(item.owner, player);
+    assert_eq!(item.timestamp, 1_700_000_000);
+    assert_eq!(item.moves, moves_vec);
+    assert_eq!(item.history.len(), 1);
+    assert_eq!(item.history.get(0).unwrap(), player);
 }
 
 #[test]
@@ -530,6 +534,17 @@ fn owner_can_transfer_and_history_grows() {
     let next = Address::generate(&env);
 
     client.transfer(&owner, &next, &item_id);
+
+    assert_event(
+        &env,
+        &registry,
+        &TransferEvent {
+            from: owner.clone(),
+            to: next.clone(),
+            item_id,
+        },
+    );
+
     let item = client.get_item(&item_id);
     assert_eq!(item.original_earner, owner);
     assert_eq!(item.owner, next);
@@ -537,16 +552,6 @@ fn owner_can_transfer_and_history_grows() {
     assert_eq!(item.history.get(0).unwrap(), owner);
     assert_eq!(item.history.get(1).unwrap(), next);
     let _ = quest_id;
-
-    assert_event(
-        &env,
-        &registry,
-        &TransferEvent {
-            from: owner,
-            to: next,
-            item_id,
-        },
-    );
 }
 
 #[test]
@@ -662,15 +667,8 @@ fn list_and_buy_pays_seller_and_changes_owner_in_one_call() {
     assert_eq!(client.get_item(&item_id).owner, seller);
 
     client.buy(&buyer, &item_id, &250);
-    assert_eq!(balance(&env, &token, &buyer), 750);
-    assert_eq!(balance(&env, &token, &seller), 250);
 
-    let item = client.get_item(&item_id);
-    assert_eq!(item.owner, buyer);
-    assert_eq!(item.original_earner, seller);
-    assert_eq!(item.history.len(), 2);
-    assert_eq!(item.history.get(1).unwrap(), buyer);
-
+    // Check the event right after buy: later contract calls replace it.
     assert_event(
         &env,
         &registry,
@@ -681,6 +679,15 @@ fn list_and_buy_pays_seller_and_changes_owner_in_one_call() {
             price: 250,
         },
     );
+
+    assert_eq!(balance(&env, &token, &buyer), 750);
+    assert_eq!(balance(&env, &token, &seller), 250);
+
+    let item = client.get_item(&item_id);
+    assert_eq!(item.owner, buyer);
+    assert_eq!(item.original_earner, seller);
+    assert_eq!(item.history.len(), 2);
+    assert_eq!(item.history.get(1).unwrap(), buyer);
 
     // The listing is consumed.
     assert!(matches!(
