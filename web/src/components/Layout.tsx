@@ -26,6 +26,9 @@ export function Layout({ children }: { children: ReactNode }) {
             <NavLink to="/puzzle" className={navClass}>
               Puzzle
             </NavLink>
+            <NavLink to="/market" className={navClass}>
+              Market
+            </NavLink>
           </nav>
           <AccountBar />
         </div>

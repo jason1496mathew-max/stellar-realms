@@ -223,8 +223,10 @@ export function ItemPage() {
         >
           rules
         </a>{' '}
-        · The earner can share this page; reading it needs no wallet.
-        {item.owner === item.originalEarner ? '' : ' The owner can list it in the market.'}
+        · The earner can share this page; reading it needs no wallet.{' '}
+        <Link to={`/market?item=${item.id}`} className="text-indigo-300 hover:underline">
+          Open item #{item.id} in the market
+        </Link>
       </p>
     </div>
   );

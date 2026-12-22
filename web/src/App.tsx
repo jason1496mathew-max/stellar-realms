@@ -5,6 +5,7 @@ import { HomePage } from './pages/Home.tsx';
 import { BossPage } from './pages/Boss.tsx';
 import { PuzzlePage } from './pages/Puzzle.tsx';
 import { ItemPage } from './pages/Item.tsx';
+import { MarketPage } from './pages/Market.tsx';
 
 export function App() {
   return (
@@ -16,6 +17,7 @@ export function App() {
             <Route path="/boss" element={<BossPage />} />
             <Route path="/puzzle" element={<PuzzlePage />} />
             <Route path="/item/:id" element={<ItemPage />} />
+            <Route path="/market" element={<MarketPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Layout>

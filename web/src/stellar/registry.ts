@@ -45,6 +45,17 @@ export interface QuestView {
   verified: boolean;
 }
 
+export interface ListingView {
+  seller: string;
+  /** Price in stroops (1 XLM = 10,000,000 stroops). */
+  price: bigint;
+}
+
+export interface TxResult {
+  hash: string;
+  value: unknown;
+}
+
 const READ_SOURCE = 'GBDYCFCNCE4M5PPXHCQI5KQR5WOTTFAOPHY2NQJJKYAI6OL7KKVW76IQ';
 
 export const server = new rpc.Server(RPC_URL);
@@ -91,6 +102,31 @@ function u32Vec(values: number[]): xdr.ScVal {
   return xdr.ScVal.scvVec(values.map(u32));
 }
 
+function i128(value: bigint): xdr.ScVal {
+  return nativeToScVal(value, { type: 'i128' });
+}
+
+const STROOPS_PER_XLM = 10_000_000n;
+
+/** Converts a typed XLM amount to stroops. Throws a plain message on bad input. */
+export function xlmToStroops(input: string): bigint {
+  const trimmed = input.trim();
+  if (!/^\d+(\.\d{1,7})?$/.test(trimmed)) {
+    throw new Error('Enter an amount in XLM with up to 7 decimals.');
+  }
+  const [whole, frac = ''] = trimmed.split('.');
+  const stroops = BigInt(whole) * STROOPS_PER_XLM + BigInt((frac + '0000000').slice(0, 7));
+  if (stroops <= 0n) throw new Error('The amount must be more than zero.');
+  return stroops;
+}
+
+/** Converts stroops to a short XLM string. */
+export function stroopsToXlm(stroops: bigint): string {
+  const whole = stroops / STROOPS_PER_XLM;
+  const frac = (stroops % STROOPS_PER_XLM).toString().padStart(7, '0').replace(/0+$/, '');
+  return frac === '' ? whole.toString() : `${whole}.${frac}`;
+}
+
 /** Runs a read-only contract call and returns the decoded result. */
 async function readCall(method: string, args: xdr.ScVal[]): Promise<unknown> {
   const contract = registryContract();
@@ -135,6 +171,18 @@ export async function getQuest(questId: number): Promise<QuestView> {
   };
 }
 
+/** Returns the listing for an item, or null when the item is not for sale. */
+export async function getListing(itemId: number): Promise<ListingView | null> {
+  try {
+    const raw = (await readCall('get_listing', [u32(itemId)])) as Record<string, unknown>;
+    return { seller: String(raw.seller), price: BigInt(String(raw.price)) };
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    if (/not for sale/i.test(message)) return null;
+    throw e;
+  }
+}
+
 /** Waits until the network reports the transaction as final. */
 async function waitForTransaction(hash: string): Promise<void> {
   for (let attempt = 0; attempt < 30; attempt++) {
@@ -173,18 +221,18 @@ export async function simulateClaim(
 }
 
 /**
- * Builds, simulates, signs, submits and waits for a claim.
+ * Builds, simulates, signs, submits and waits for one registry call.
  *
- * Simulation runs the real rules contract. If the moves lose, the simulation
- * fails and nothing is sent; the caller shows "Rejected".
+ * Simulation runs the real contract. If it fails, nothing is sent and the
+ * caller shows the plain rejection message.
  */
-export async function claimItem(
+async function submitCall(
   address: string,
-  questId: number,
-  moves: number[],
+  method: string,
+  args: xdr.ScVal[],
   sign: (xdr: string) => Promise<string>,
   onStatus: (status: ClaimStatus) => void,
-): Promise<ClaimResult> {
+): Promise<TxResult> {
   if (!REGISTRY_ID) throw new Error('No registry contract ID is configured.');
   onStatus('preparing');
 
@@ -194,9 +242,7 @@ export async function claimItem(
     fee: BASE_FEE,
     networkPassphrase: TESTNET_PASSPHRASE,
   })
-    .addOperation(
-      contract.call('claim', new Address(address).toScVal(), u32(questId), u32Vec(moves)),
-    )
+    .addOperation(contract.call(method, ...args))
     .setTimeout(60)
     .build();
 
@@ -204,8 +250,7 @@ export async function claimItem(
   if (rpc.Api.isSimulationError(sim)) {
     throw new ClaimRejected(plainError(sim.error));
   }
-  if (!sim.result) throw new ClaimRejected('The simulation returned no item.');
-  const itemId = Number(scValToNative(sim.result.retval));
+  const value = sim.result ? scValToNative(sim.result.retval) : null;
 
   const prepared = rpc.assembleTransaction(tx, sim).build();
 
@@ -221,5 +266,102 @@ export async function claimItem(
   await waitForTransaction(sent.hash);
 
   onStatus('confirmed');
-  return { itemId, hash: sent.hash };
+  return { hash: sent.hash, value };
+}
+
+/**
+ * Builds, simulates, signs, submits and waits for a claim.
+ *
+ * Simulation runs the real rules contract. If the moves lose, the simulation
+ * fails and nothing is sent; the caller shows "Rejected".
+ */
+export async function claimItem(
+  address: string,
+  questId: number,
+  moves: number[],
+  sign: (xdr: string) => Promise<string>,
+  onStatus: (status: ClaimStatus) => void,
+): Promise<ClaimResult> {
+  const res = await submitCall(
+    address,
+    'claim',
+    [new Address(address).toScVal(), u32(questId), u32Vec(moves)],
+    sign,
+    onStatus,
+  );
+  if (res.value === null || res.value === undefined) {
+    throw new Error('The contract returned no item number.');
+  }
+  return { itemId: Number(res.value), hash: res.hash };
+}
+
+/** Lists an item for sale. Price is in stroops. */
+export async function listItem(
+  address: string,
+  itemId: number,
+  priceStroops: bigint,
+  sign: (xdr: string) => Promise<string>,
+  onStatus: (status: ClaimStatus) => void,
+): Promise<string> {
+  const res = await submitCall(
+    address,
+    'list',
+    [new Address(address).toScVal(), u32(itemId), i128(priceStroops)],
+    sign,
+    onStatus,
+  );
+  return res.hash;
+}
+
+/** Cancels the listing of an item owned by `address`. */
+export async function cancelListing(
+  address: string,
+  itemId: number,
+  sign: (xdr: string) => Promise<string>,
+  onStatus: (status: ClaimStatus) => void,
+): Promise<string> {
+  const res = await submitCall(
+    address,
+    'cancel',
+    [new Address(address).toScVal(), u32(itemId)],
+    sign,
+    onStatus,
+  );
+  return res.hash;
+}
+
+/** Buys a listed item. The contract checks the price and pays the seller. */
+export async function buyItem(
+  address: string,
+  itemId: number,
+  expectedPriceStroops: bigint,
+  sign: (xdr: string) => Promise<string>,
+  onStatus: (status: ClaimStatus) => void,
+): Promise<string> {
+  const res = await submitCall(
+    address,
+    'buy',
+    [new Address(address).toScVal(), u32(itemId), i128(expectedPriceStroops)],
+    sign,
+    onStatus,
+  );
+  return res.hash;
+}
+
+/** Transfers an item owned by `address` to `to`. Cancels any listing. */
+export async function transferItem(
+  address: string,
+  to: string,
+  itemId: number,
+  sign: (xdr: string) => Promise<string>,
+  onStatus: (status: ClaimStatus) => void,
+): Promise<string> {
+  const res = await submitCall(
+    address,
+    'transfer',
+    [new Address(address).toScVal(), new Address(to).toScVal(), u32(itemId)],
+    sign,
+    onStatus,
+  );
+  return res.hash;
 }

@@ -256,6 +256,11 @@ impl Registry {
         load_item(&env, item_id)
     }
 
+    /// Returns the listing for an item, or `NotListed` if it is not for sale.
+    pub fn get_listing(env: Env, item_id: u32) -> Result<Listing, RegistryError> {
+        load_listing(&env, item_id)
+    }
+
     pub fn transfer(
         env: Env,
         from: Address,
@@ -387,6 +392,13 @@ fn load_item(env: &Env, item_id: u32) -> Result<Item, RegistryError> {
         .persistent()
         .get(&DataKey::Item(item_id))
         .ok_or(RegistryError::ItemNotFound)
+}
+
+fn load_listing(env: &Env, item_id: u32) -> Result<Listing, RegistryError> {
+    env.storage()
+        .persistent()
+        .get(&DataKey::Listing(item_id))
+        .ok_or(RegistryError::NotListed)
 }
 
 fn push_history(history: &mut Vec<Address>, who: Address) {
