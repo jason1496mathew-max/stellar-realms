@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CheatPanel } from '../components/CheatPanel.tsx';
 import { ClaimButton } from '../components/ClaimButton.tsx';
-import { SetupNotice } from '../components/SetupNotice.tsx';
 import { PUZZLE_QUEST_ID, contractsReady } from '../config.ts';
 import {
   RUNES,
@@ -17,18 +16,24 @@ export function PuzzlePage() {
   const questId = PUZZLE_QUEST_ID;
   const [chosen, setChosen] = useState<number[]>([]);
 
+
+  // Counts for minting only with an account and deployed contracts; otherwise a practice puzzle.
+  const counts = Boolean(address && questId && contractsReady());
+  const [practice, setPractice] = useState<Uint8Array>(() =>
+    crypto.getRandomValues(new Uint8Array(32)),
+  );
+  const seed = useMemo(
+    () => (counts && address && questId ? computeSeed(address, questId) : practice),
+    [counts, address, questId, practice],
+  );
+  const values = useMemo(() => runeValues(seed), [seed]);
+  const target = useMemo(() => puzzleTarget(seed), [seed]);
+
   useEffect(() => {
     setChosen([]);
-  }, [address, questId]);
-
-  const seed = useMemo(
-    () => (address && questId ? computeSeed(address, questId) : null),
-    [address, questId],
-  );
-  const values = useMemo(() => (seed ? runeValues(seed) : []), [seed]);
-  const target = useMemo(() => (seed ? puzzleTarget(seed) : 0), [seed]);
+  }, [seed]);
   const sum = chosen.reduce((acc, i) => acc + (values[i] ?? 0), 0);
-  const won = seed ? puzzleWin(seed, chosen) : false;
+  const won = puzzleWin(seed, chosen);
 
   function toggle(index: number): void {
     setChosen((prev) => {
@@ -38,21 +43,19 @@ export function PuzzlePage() {
     });
   }
 
-  if (!questId) {
-    return (
-      <div className="space-y-4">
-        <SetupNotice />
-        <div className="card">The puzzle quest ID is not set in this build.</div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-4">
-      <SetupNotice />
       <div className="flex items-baseline justify-between">
-        <h1 className="text-2xl font-bold">Rune Sum</h1>
-        <span className="text-sm text-slate-400">Quest #{questId}</span>
+        <h1 className="text-2xl font-black tracking-tight">Rune Sum</h1>
+        <span
+          className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+            counts
+              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+              : 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+          }`}
+        >
+          {counts ? `Quest #${questId}: this win can be minted` : 'Practice puzzle: wins do not mint'}
+        </span>
       </div>
 
       <div className="card space-y-4">
@@ -72,12 +75,6 @@ export function PuzzlePage() {
           </div>
         </div>
 
-        {!address && (
-          <p className="text-sm text-slate-300">
-            Use Play now or Connect wallet in the header to see your runes.
-          </p>
-        )}
-
         <div className="grid grid-cols-4 gap-3">
           {values.map((value, index) => {
             const active = chosen.includes(index);
@@ -89,11 +86,11 @@ export function PuzzlePage() {
                 aria-pressed={active}
                 className={`aspect-square rounded-2xl border text-2xl font-black transition ${
                   active
-                    ? 'border-indigo-400 bg-indigo-500/30 text-white'
-                    : 'border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-500'
+                    ? 'border-cyan-300 bg-cyan-400/20 text-white shadow-[0_0_24px_rgba(34,211,238,0.45)]'
+                    : 'border-slate-700 bg-slate-900 text-slate-200 hover:border-cyan-400/60 hover:text-white'
                 }`}
               >
-                {address ? value : '?'}
+                {value}
               </button>
             );
           })}
@@ -108,10 +105,21 @@ export function PuzzlePage() {
         {won && (
           <div className="space-y-3 rounded-xl border border-emerald-800 bg-emerald-950/20 p-3">
             <p className="font-semibold text-emerald-200">The runes match. Claim your item.</p>
-            {contractsReady() ? (
+            {counts && questId ? (
               <ClaimButton questId={questId} moves={chosen} />
             ) : (
-              <p className="text-sm text-amber-200">Minting needs the deployed contracts.</p>
+              <div className="space-y-3">
+                <p className="text-sm text-amber-200">
+                  Practice solved. Minting needs an account and the deployed contracts.
+                </p>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setPractice(crypto.getRandomValues(new Uint8Array(32)))}
+                >
+                  New puzzle
+                </button>
+              </div>
             )}
             <p className="text-xs text-slate-400">
               You can try again as often as you like. Retries are free, and each wallet can mint
@@ -121,7 +129,7 @@ export function PuzzlePage() {
         )}
       </div>
 
-      {contractsReady() && (
+      {counts && questId && (
         <CheatPanel
           questId={questId}
           badMoves={[0]}
