@@ -45,11 +45,11 @@ Video (2 to 3 minutes):
 ## 29 Dec: Buffer only
 
 ## Checklist
-- [ ] Public repo and README
-- [ ] Contract IDs and transaction hashes
-- [ ] Live link
+- [x] Public repo and README
+- [x] Contract IDs and transaction hashes (README: contract table, claim tx)
+- [ ] Live link (needs a Vercel import by the owner)
 - [ ] Video
-- [ ] Time to mint measured, under 2 minutes
-- [ ] Rejection visible on the live site
+- [ ] Time to mint measured, under 2 minutes (live claim took about 14 s of network time)
+- [ ] Rejection visible on the live site (rejection is proven on testnet; the site is not live yet)
 - [ ] Real developer feedback reported, including negative
 - [ ] Only work from the submission period, or older work declared
