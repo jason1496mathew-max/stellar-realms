@@ -144,16 +144,33 @@ Network: testnet · deployed 2026-12-27T16:31:06Z
 Boss quest id: 1 · Puzzle quest id: 2 · Admin: GCTHENSPJQGMZJKBFVFGO2DAQI6Z7MJJSER24PVDD4GK44YTXXTBL423
 <!-- CONTRACT_IDS_END -->
 
+## Proof on testnet
+
+A live check ran against these contracts on 27 Dec 2026:
+
+- A losing claim (`[0]` on the boss quest) was rejected in simulation and
+  minted nothing.
+- A winning claim minted item #1 for the player. The registry reported the
+  status steps `preparing, signing, submitting, confirmed`.
+- The item page data showed the same account as earner and owner.
+- Claim transaction:
+  <https://stellar.expert/explorer/testnet/tx/24a07fdab8be5036fdb928cd22c6223f160ce24e02968ba16dd0f23fa0109e12>
+
+A losing claim never sends a transaction, so there is no hash for it.
+
 ## Deploy the frontend
 
-The build is a static site, so Vercel or Netlify work with no settings:
+The build is a static site. The repository has a root `vercel.json` that
+builds `web/` and rewrites deep links to `index.html`:
 
-1. Import the repository.
-2. Set the root directory to `web`.
-3. Framework preset: Vite. Build command: `npm run build`. Output: `dist`.
-4. Contract IDs are already in `web/src/deployed.contracts.json`, so no
-   environment variables are needed. You can override any of them with the
-   `VITE_*` variables above.
+1. Import the repository in Vercel. Keep the root directory as the repository
+   root; `vercel.json` sets the install, build and output paths.
+2. Deploy. No environment variables are needed, because the contract IDs are
+   already in `web/src/deployed.contracts.json`. You can override any of them
+   with the `VITE_*` variables above.
+3. Netlify also works: set the base directory to `web`, the build command to
+   `npm run build` and the publish directory to `dist`. `web/public/_redirects`
+   sends deep links to `index.html`.
 
 ## Claims in your own game
 
