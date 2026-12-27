@@ -92,6 +92,18 @@ fn register_puzzle_quest(env: &Env, client: &RegistryClient, creator: &Address) 
     (id, rules)
 }
 
+fn puzzle_solution(env: &Env, player: &Address, quest_id: u32) -> Vec<u32> {
+    let seed = puzzle_rules::compute_seed(env, player, quest_id);
+    let mask = puzzle_rules::target_mask(&seed);
+    let mut moves = std::vec::Vec::new();
+    for i in 0..8u32 {
+        if mask & (1 << i) != 0 {
+            moves.push(i);
+        }
+    }
+    to_vec32(env, &moves)
+}
+
 /// Claim a winning boss item for `player` on a new quest. Returns (quest_id, item_id).
 fn claim_boss_item(env: &Env, client: &RegistryClient) -> (u32, u32) {
     let creator = Address::generate(env);
@@ -474,6 +486,84 @@ fn puzzle_quest_claims_through_registry() {
     let item_id = client.claim(&player, &quest_id, &to_vec32(&env, &solution));
     let item = client.get_item(&item_id);
     assert_eq!(vec_to_std(&item.moves), solution);
+}
+
+#[test]
+fn failed_attempts_are_unlimited_and_spend_no_xlm() {
+    let env = Env::default();
+    let (_admin, token, _registry, client) = setup(&env);
+    let creator = Address::generate(&env);
+    let player = Address::generate(&env);
+    let (quest_id, _rules) = register_boss_quest(&env, &client, &creator);
+
+    // The player has no XLM and can still try as many times as they like.
+    assert_eq!(balance(&env, &token, &player), 0);
+    let losing = to_vec32(&env, &[0u32; 14]);
+    for _ in 0..20 {
+        assert_invalid(client.try_claim(&player, &quest_id, &losing));
+    }
+    assert_eq!(balance(&env, &token, &player), 0);
+    assert_eq!(client.get_item_count(), 0);
+
+    // A free retry with the winning moves mints the item; no XLM is spent.
+    let seed = boss_rules::compute_seed(&env, &player, quest_id);
+    let winning = to_vec32(&env, &boss_winning_moves(&seed));
+    let item_id = client.claim(&player, &quest_id, &winning);
+    assert_eq!(item_id, 1);
+    assert_eq!(client.get_item_count(), 1);
+    assert_eq!(balance(&env, &token, &player), 0);
+
+    let item = client.get_item(&item_id);
+    assert_eq!(item.owner, player);
+    assert_eq!(item.original_earner, player);
+}
+
+#[test]
+fn each_puzzle_level_and_boss_awards_a_different_item() {
+    let env = Env::default();
+    let (_admin, _token, _registry, client) = setup(&env);
+    let creator = Address::generate(&env);
+    let player = Address::generate(&env);
+
+    // Two puzzle levels are two quests on the same rules contract.
+    let (puzzle1, rules1) = register_puzzle_quest(&env, &client, &creator);
+    let (puzzle2, rules2) = register_puzzle_quest(&env, &client, &creator);
+    let (boss, rules_boss) = register_boss_quest(&env, &client, &creator);
+
+    let item1 = client.claim(&player, &puzzle1, &puzzle_solution(&env, &player, puzzle1));
+    let item2 = client.claim(&player, &puzzle2, &puzzle_solution(&env, &player, puzzle2));
+    let seed = boss_rules::compute_seed(&env, &player, boss);
+    let item3 = client.claim(&player, &boss, &to_vec32(&env, &boss_winning_moves(&seed)));
+
+    assert_eq!((item1, item2, item3), (1, 2, 3));
+    assert_eq!(client.get_item_count(), 3);
+
+    let i1 = client.get_item(&item1);
+    let i2 = client.get_item(&item2);
+    let i3 = client.get_item(&item3);
+    assert_eq!(i1.quest_id, puzzle1);
+    assert_eq!(i2.quest_id, puzzle2);
+    assert_eq!(i3.quest_id, boss);
+    assert_eq!(i1.rules, rules1);
+    assert_eq!(i2.rules, rules2);
+    assert_eq!(i3.rules, rules_boss);
+    assert_eq!(i1.owner, player);
+    assert_eq!(i2.owner, player);
+    assert_eq!(i3.owner, player);
+    assert_eq!(i1.original_earner, player);
+    assert_eq!(i2.original_earner, player);
+    assert_eq!(i3.original_earner, player);
+
+    // A failed puzzle attempt mints nothing and does not change the count.
+    let newcomer = Address::generate(&env);
+    let mut wrong = std::vec::Vec::new();
+    wrong.push(0u32);
+    assert_invalid(client.try_claim(&newcomer, &puzzle1, &to_vec32(&env, &wrong)));
+    assert!(matches!(
+        client.try_get_item(&4u32),
+        Err(Ok(RegistryError::ItemNotFound))
+    ));
+    assert_eq!(client.get_item_count(), 3);
 }
 
 // ---------------------------------------------------------------------------

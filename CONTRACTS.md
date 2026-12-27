@@ -34,7 +34,7 @@ Constructor: `admin`, `pay_token` (native XLM asset contract).
 | register_quest(creator, rules, title) -> quest_id | creator | Starts unverified |
 | set_verified(quest_id, bool) | admin | For reviewed rules |
 | claim(player, quest_id, moves) -> item_id | player | Calls rules.verify; one per wallet per quest |
-| get_quest(id), get_item(id) | none | |
+| get_quest(id), get_item(id), get_item_count() | none | Item ids are 1..=count |
 | transfer(from, to, item_id) | from | Cancels any listing |
 | list(owner, item_id, price) | owner | price > 0 |
 | cancel(owner, item_id) | owner | |
@@ -42,6 +42,10 @@ Constructor: `admin`, `pay_token` (native XLM asset contract).
 
 Item: id, quest_id, rules address, original_earner, timestamp, moves, owner, history (last 10 owners).
 Quest: id, creator, rules address, title, verified.
+Each registered quest is one challenge or puzzle level. A win on it mints an
+item tied to that quest_id. There is one currency (XLM, set as pay_token);
+claims and failed attempts do not use it. Players can retry as often as they
+like. A wallet can claim one item per quest.
 
 Errors (typed): QuestNotFound, ItemNotFound, InvalidMoves, AlreadyClaimed, NotOwner, NotListed, PriceMismatch, BadPrice.
 Emit events for claim, transfer, list, cancel and sale.

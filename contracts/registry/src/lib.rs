@@ -256,6 +256,15 @@ impl Registry {
         load_item(&env, item_id)
     }
 
+    /// Number of items minted so far. Item ids are 1..=count.
+    pub fn get_item_count(env: Env) -> u32 {
+        env.storage()
+            .instance()
+            .get(&DataKey::NextItemId)
+            .unwrap_or(1)
+            - 1
+    }
+
     /// Returns the listing for an item, or `NotListed` if it is not for sale.
     pub fn get_listing(env: Env, item_id: u32) -> Result<Listing, RegistryError> {
         load_listing(&env, item_id)
