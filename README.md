@@ -132,7 +132,16 @@ Local deploy:
 ## Deployed contracts (testnet)
 
 <!-- CONTRACT_IDS_START -->
-Not deployed yet. Run the **Deploy testnet** workflow.
+Network: testnet · deployed 2026-12-27T16:31:06Z
+
+| Contract | ID |
+|---|---|
+| Registry | [CA2BNL...XW46](https://stellar.expert/explorer/testnet/contract/CA2BNLOPNCHG4NFBUYQG4SQJCKK26YXOWBGZAOC6UJDUUOUULX4SXW46) |
+| Boss rules | [CDR4MT...HKCJ](https://stellar.expert/explorer/testnet/contract/CDR4MTDN6W2EZOKLGMCBRZHDKS7Q4XZNWMU2FFZWMPCZWK5WK3ZYHKCJ) |
+| Puzzle rules | [CAAOZA...RRA5](https://stellar.expert/explorer/testnet/contract/CAAOZAQ4DGSI6XWJYYBLP7MV4SGDMOMRVJEHDB6HOBVXTEAORIMORRA5) |
+| Native XLM token (pay token) | [CDLZFC...CYSC](https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC) |
+
+Boss quest id: 1 · Puzzle quest id: 2 · Admin: GCTHENSPJQGMZJKBFVFGO2DAQI6Z7MJJSER24PVDD4GK44YTXXTBL423
 <!-- CONTRACT_IDS_END -->
 
 ## Deploy the frontend
