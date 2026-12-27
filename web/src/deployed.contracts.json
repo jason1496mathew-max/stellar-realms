@@ -1,0 +1,11 @@
+{
+  "network": "testnet",
+  "deployedAt": null,
+  "admin": null,
+  "registry": null,
+  "bossRules": null,
+  "puzzleRules": null,
+  "bossQuestId": null,
+  "puzzleQuestId": null,
+  "payToken": null
+}

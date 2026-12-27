@@ -1,9 +1,12 @@
 /**
  * Network and contract configuration.
  *
- * Every contract ID comes from an environment variable. scripts/deploy.sh
- * writes web/.env after it deploys, so no ID is ever typed in by hand.
+ * Each contract ID comes from an environment variable first. When the variable
+ * is missing, the ID comes from `deployed.contracts.json`, which the testnet
+ * deploy workflow writes and commits. No ID is ever typed in by hand.
  */
+
+import deployed from './deployed.contracts.json';
 
 export const TESTNET_PASSPHRASE = 'Test SDF Network ; September 2015';
 export const RPC_URL: string = import.meta.env.VITE_RPC_URL ?? 'https://soroban-testnet.stellar.org';
@@ -17,17 +20,26 @@ function optional(value: string | undefined): string | null {
   return value.trim();
 }
 
-export const REGISTRY_ID = optional(import.meta.env.VITE_REGISTRY_ID);
-export const BOSS_RULES_ID = optional(import.meta.env.VITE_BOSS_RULES_ID);
-export const PUZZLE_RULES_ID = optional(import.meta.env.VITE_PUZZLE_RULES_ID);
+function fromFile(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
+}
+
+function pick(envValue: string | undefined, fileValue: unknown): string | null {
+  return optional(envValue) ?? fromFile(fileValue);
+}
+
+export const REGISTRY_ID = pick(import.meta.env.VITE_REGISTRY_ID, deployed.registry);
+export const BOSS_RULES_ID = pick(import.meta.env.VITE_BOSS_RULES_ID, deployed.bossRules);
+export const PUZZLE_RULES_ID = pick(import.meta.env.VITE_PUZZLE_RULES_ID, deployed.puzzleRules);
 
 function idOrNull(value: string | undefined): number | null {
   const n = Number(value);
   return Number.isInteger(n) && n > 0 ? n : null;
 }
 
-export const BOSS_QUEST_ID = idOrNull(import.meta.env.VITE_BOSS_QUEST_ID);
-export const PUZZLE_QUEST_ID = idOrNull(import.meta.env.VITE_PUZZLE_QUEST_ID);
+export const BOSS_QUEST_ID = idOrNull(import.meta.env.VITE_BOSS_QUEST_ID) ?? idOrNull(String(deployed.bossQuestId));
+export const PUZZLE_QUEST_ID =
+  idOrNull(import.meta.env.VITE_PUZZLE_QUEST_ID) ?? idOrNull(String(deployed.puzzleQuestId));
 
 export const QUEST_TITLES = {
   boss: 'Stellar Realms',

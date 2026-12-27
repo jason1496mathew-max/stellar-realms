@@ -1,0 +1,70 @@
+name: Deploy testnet
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'contracts/**'
+      - 'scripts/deploy.sh'
+      - 'scripts/update-readme-ids.mjs'
+      - '.github/workflows/deploy-testnet.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-testnet
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build, deploy and record IDs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: rustup target add wasm32v1-none
+
+      - uses: stellar/stellar-cli@v30.1.0
+      - run: stellar --version
+
+      # Makes a new keypair, funds it with Friendbot and deploys everything.
+      # No secret is needed; the key lives only inside this run.
+      - name: Deploy contracts and register quests
+        run: bash scripts/deploy.sh
+
+      - name: Show the deployed IDs
+        run: cat web/src/deployed.contracts.json
+
+      - name: Job summary
+        run: |
+          {
+            echo '### Testnet contracts'
+            echo ''
+            echo '```json'
+            cat web/src/deployed.contracts.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deployed-contracts
+          path: |
+            web/.env
+            web/src/deployed.contracts.json
+          if-no-files-found: error
+
+      - name: Commit the contract IDs
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add web/src/deployed.contracts.json README.md
+          if git diff --staged --quiet; then
+            echo 'Contract IDs did not change.'
+          else
+            git commit -m 'Deploy contracts to testnet and record the IDs'
+            git push
+          fi

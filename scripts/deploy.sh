@@ -20,7 +20,10 @@ echo "==> Building contracts"
 
 echo "==> Deployer identity: $IDENTITY"
 if ! stellar keys address "$IDENTITY" >/dev/null 2>&1; then
-  stellar keys generate "$IDENTITY" --network "$NETWORK" --fund
+  # A fresh identity per CI run. Friendbot funds it so the deploy can pay fees.
+  stellar keys generate "$IDENTITY" --network "$NETWORK"
+  stellar keys fund "$IDENTITY" --network "$NETWORK" ||
+    (echo "Friendbot funding failed. Retrying once..." >&2 && sleep 5 && stellar keys fund "$IDENTITY" --network "$NETWORK")
 fi
 ADMIN="$(stellar keys address "$IDENTITY")"
 echo "    $ADMIN"
@@ -28,7 +31,13 @@ echo "    $ADMIN"
 WASM_DIR="$ROOT/target/wasm32v1-none/release"
 
 echo "==> Native XLM asset contract (pay token)"
-PAY_TOKEN="$(stellar contract id asset --asset native --network "$NETWORK")"
+# The well-known testnet native asset contract. Any other network looks it up.
+NATIVE_TESTNET="CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+if [ "$NETWORK" = "testnet" ]; then
+  PAY_TOKEN="$NATIVE_TESTNET"
+else
+  PAY_TOKEN="$(stellar contract id asset --asset native --network "$NETWORK")"
+fi
 echo "    $PAY_TOKEN"
 
 echo "==> Deploying registry"
@@ -100,5 +109,29 @@ VITE_BOSS_QUEST_ID=$BOSS_QUEST_ID
 VITE_PUZZLE_QUEST_ID=$PUZZLE_QUEST_ID
 EOF
 
+JSON_FILE="$ROOT/web/src/deployed.contracts.json"
+echo "==> Writing $JSON_FILE"
+cat >"$JSON_FILE" <<EOF
+{
+  "network": "$NETWORK",
+  "deployedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "admin": "$ADMIN",
+  "registry": "$REGISTRY_ID",
+  "bossRules": "$BOSS_RULES_ID",
+  "puzzleRules": "$PUZZLE_RULES_ID",
+  "bossQuestId": $BOSS_QUEST_ID,
+  "puzzleQuestId": $PUZZLE_QUEST_ID,
+  "payToken": "$PAY_TOKEN"
+}
+EOF
+
+if command -v node >/dev/null 2>&1; then
+  echo "==> Updating the contract table in README.md"
+  node "$ROOT/scripts/update-readme-ids.mjs" "$JSON_FILE"
+fi
+
 echo
-echo "Done. Contract IDs are in web/.env. Run 'npm run dev' in web/."
+echo "Done. Contract IDs are in web/.env and web/src/deployed.contracts.json."
+echo "Registry:     $REGISTRY_ID"
+echo "Boss quest:   $BOSS_QUEST_ID"
+echo "Puzzle quest: $PUZZLE_QUEST_ID"

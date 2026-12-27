@@ -1,11 +1,16 @@
 # Stellar Realms
 
 Game rewards that players cannot fake. A game plugs in a rules contract. A
-player mints a collectible only by sending moves that win, and the contract
-checks those moves on chain.
+player mints a collectible only by sending moves that win, and the Soroban
+contract checks those moves on chain.
 
 Stellar Realms (a boss fight) is the first game. Rune Sum (a small puzzle) is
 the second, to show the same registry works with a different rules contract.
+
+## Live demo
+
+- Site: not deployed yet. See [Deploy the frontend](#deploy-the-frontend).
+- Network: Stellar testnet only. No real value.
 
 ## How it works
 
@@ -13,63 +18,133 @@ the second, to show the same registry works with a different rules contract.
 2. The registry calls `verify(player, quest_id, moves)` on the quest's rules contract.
 3. If it returns `true`, the registry mints an item. If `false`, nothing is minted.
 
+The site never invents success. It shows a mint only after the network confirms
+the transaction. A failed simulation of a losing claim is enough to show
+"Rejected: no item minted", and nothing is sent.
+
+The seed for each player is `sha256(address XDR || quest_id)`, so the game
+cannot be pre-solved by another player: one player's winning moves fail for
+everyone else.
+
+## Games
+
+- **Boss fight** (`/boss`): read the boss intent, attack or block, win in 14
+  turns or fewer. Animated Canvas scene, keyboard controls (A/1 attack,
+  B/2 block) and a sound toggle.
+- **Rune Sum** (`/puzzle`): pick runes that add up to the target.
+- **Galaxy map** (`/`): the hub. Four planets open the existing routes.
+- **Explorer** (`/explore`): a full-screen 2D galaxy map. Fly with WASD, arrow
+  keys or the touch pad. Fly near a station to discover it, then press Enter to
+  open its route. Progress here is local demo state only.
+- **Collection** (`/collection`): items the account earned or bought.
+- **Market** (`/market`): list, cancel, buy and transfer items for XLM.
+- **Item** (`/item/:id`): public page, no wallet needed. Shows the rules
+  contract, earner, owner, history, explorer links and a replay of the moves.
+
+Practice mode: without an account or without contract IDs, both games run a
+practice round with a random seed. Wins do not mint.
+
 ## Economy and rewards
+
 - XLM is the only currency. There is no game coin.
 - A win on a quest mints one collectible item into the player's collection.
-  Each registered quest is one challenge or puzzle level, and different
-  quests mint different items.
-- Failed attempts mint nothing and cost no currency. Players can retry as
-  often as they like. One wallet can claim one item per quest.
+  Different quests mint different items.
+- Failed attempts mint nothing and cost no currency. Players can retry as often
+  as they like. One wallet can claim one item per quest.
 - The market uses native XLM. A buyer pays the seller in the same transaction
   that moves the item to the buyer.
-- The Collection page shows items a player earned or bought.
-- The `/explore` page is a playable 2D galaxy map. Discovery progress there is local demo state stored in the browser only. It does not mint items, award XP or change XLM balances.
-
-The seed for each player is `sha256(address XDR || quest_id)` so the game cannot
-be pre-solved by another player: one player's winning moves fail for everyone else.
+- The explorer's discovery progress is local demo state in the browser. It does
+  not mint items, award XP or change XLM balances.
 
 ## Layout
 
     contracts/registry/       quests, claims, items, market
     contracts/boss-rules/     Stellar Realms boss fight rules
     contracts/puzzle-rules/   Rune Sum rules
-    web/                      React site (Vite, TypeScript, Tailwind, Canvas 2D explorer)
+    web/src/pages/            one file per route
     web/src/rules/            the same rules in TypeScript, for the UI and replay
+    web/src/game/             Canvas renderers, explorer physics, sound
+    web/src/stellar/          session, demo account, registry client
+    web/src/config.ts         network and contract IDs
+    web/src/deployed.contracts.json  contract IDs, written by the deploy workflow
     shared/vectors.json       test vectors that the Rust tests and the web tests both read
     scripts/deploy.sh         build, deploy and register quests on testnet
+    .github/workflows/        CI and testnet deploy
 
 ## Run it
 
-Contracts (needs Rust with the wasm target and the Stellar CLI):
-
-    cargo test
-    scripts/deploy.sh
-
-The script deploys all three contracts to testnet, registers both quests, marks
-them verified and writes `web/.env`.
-
-Web:
+Web (Node 22 or newer):
 
     cd web
     npm install
     npm run dev
 
-Checks:
+The dev server prints the link, usually <http://localhost:5173/>.
 
-    cd web
-    npm run typecheck
-    npm test
-    npm run build
+Contract checks need Rust with the `wasm32v1-none` target and the Stellar CLI:
+
+    cargo test --workspace
+    stellar contract build
+
+## Environment variables
+
+The frontend reads these at build time. Each one is optional: when it is
+missing, the ID comes from `web/src/deployed.contracts.json`, which the deploy
+workflow fills in and commits.
+
+| Name | Meaning |
+|---|---|
+| `VITE_REGISTRY_ID` | Registry contract ID |
+| `VITE_BOSS_RULES_ID` | Boss rules contract ID |
+| `VITE_PUZZLE_RULES_ID` | Puzzle rules contract ID |
+| `VITE_BOSS_QUEST_ID` | Quest id of the boss fight (starts at 1) |
+| `VITE_PUZZLE_QUEST_ID` | Quest id of the puzzle (starts at 1) |
+| `VITE_RPC_URL` | Soroban RPC endpoint, default testnet |
+| `VITE_HORIZON_URL` | Horizon endpoint, default testnet |
+| `VITE_FRIENDBOT_URL` | Friendbot endpoint, default testnet |
+
+`web/.env.example` lists the same names. `scripts/deploy.sh` writes `web/.env`
+after a local deploy. Never commit `web/.env`.
+
+## Deploy the contracts (testnet)
+
+The preferred way is GitHub Actions, because it needs no local Rust or Stellar
+CLI:
+
+1. Open the **Actions** tab, then **Deploy testnet**, then **Run workflow**.
+   It also runs on a push to `main` that changes `contracts/**` or
+   `scripts/deploy.sh`.
+2. The workflow generates a new keypair, funds it with Friendbot, builds the
+   three contracts, deploys them, registers both quests, marks them verified,
+   and writes the IDs into `web/src/deployed.contracts.json` and the table
+   below. It commits and pushes that change.
+3. The job summary and the `deployed-contracts` artifact hold the IDs and the
+   `web/.env` file.
+
+There is no secret to set. The deployer key exists only inside the run. If you
+want a permanent admin key, run `scripts/deploy.sh` on a machine with the
+Stellar CLI and set `STELLAR_IDENTITY` to an identity you keep.
+
+Local deploy:
+
+    STELLAR_IDENTITY=my-key scripts/deploy.sh
 
 ## Deployed contracts (testnet)
 
-Filled by `scripts/deploy.sh` into `web/.env`.
+<!-- CONTRACT_IDS_START -->
+Not deployed yet. Run the **Deploy testnet** workflow.
+<!-- CONTRACT_IDS_END -->
 
-| Contract | ID |
-|---|---|
-| Registry | not deployed yet |
-| Boss rules | not deployed yet |
-| Puzzle rules | not deployed yet |
+## Deploy the frontend
+
+The build is a static site, so Vercel or Netlify work with no settings:
+
+1. Import the repository.
+2. Set the root directory to `web`.
+3. Framework preset: Vite. Build command: `npm run build`. Output: `dist`.
+4. Contract IDs are already in `web/src/deployed.contracts.json`, so no
+   environment variables are needed. You can override any of them with the
+   `VITE_*` variables above.
 
 ## Claims in your own game
 
@@ -82,12 +157,48 @@ Then register it:
     stellar contract invoke --id $REGISTRY_ID --network testnet --source $IDENTITY -- \
       register_quest --creator $CREATOR --rules $RULES_ID --title "My game"
 
-A short example contract is in `contracts/puzzle-rules/src/lib.rs` (about 70
-lines of rules code, no registry changes needed).
+The full interface is in [CONTRACTS.md](CONTRACTS.md). A short example contract
+is in `contracts/puzzle-rules/src/lib.rs` (about 70 lines of rules code, no
+registry changes needed).
+
+## Checks
+
+    cd web
+    npm run typecheck
+    npm test
+    npm run build
+
+The same checks, plus `cargo test --workspace` and `stellar contract build`,
+run on every push in `.github/workflows/ci.yml`.
+
+## Demo walkthrough
+
+1. Open the site. Press **Play now** in the header. The site makes a browser
+   keypair, funds it with Friendbot and shows the XLM balance.
+2. Pick the boss planet, read the intent, attack or block, and win. Press
+   **Claim item**, sign nothing (the demo key signs), wait for
+   "Confirmed on testnet", then open item #1.
+3. Open the item page. It replays the winning moves and shows the explorer
+   links. It needs no wallet.
+4. Back on the boss page, use **Try to cheat**. The contract rejects the losing
+   moves and no item is minted.
+5. Open the puzzle, solve it, claim item #2. Same registry, different rules
+   contract, no registry change.
+6. Open the market, list item #1 for 5 XLM, then buy it from a second account
+   (another browser profile or a second demo account).
+7. Show the collection page and the explorer map.
 
 ## Limits
 
 - A valid win is proven, not that a human played. Bots can solve both games.
 - Extra wallets can claim extra items, one per wallet per quest.
 - The contracts are unaudited and run on Stellar testnet only.
+- The explorer map's progress is local demo state, not on chain.
 - All names and art are original.
+
+## Docs
+
+- [CONTRACTS.md](CONTRACTS.md): contract interface, errors, events.
+- [FRONTEND.md](FRONTEND.md): screens, states, demo account.
+- [PLAN.md](PLAN.md): schedule and checklist.
+- [difficulties.txt](difficulties.txt): known environment problems.
