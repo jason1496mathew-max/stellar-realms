@@ -36,3 +36,276 @@ body {
     @apply text-xs font-medium uppercase tracking-wide text-slate-400;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Galaxy hub: HUD panels, starfield, planets and motion
+   -------------------------------------------------------------------------- */
+
+.hud-panel {
+  position: relative;
+  border-radius: 1rem;
+  border: 1px solid rgba(103, 232, 249, 0.18);
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.72), rgba(4, 9, 26, 0.82));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 38px rgba(8, 145, 178, 0.12);
+  backdrop-filter: blur(14px);
+}
+
+.hud-panel::before,
+.hud-panel::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgba(34, 211, 238, 0.55);
+  pointer-events: none;
+}
+
+.hud-panel::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid;
+  border-left: 2px solid;
+  border-top-left-radius: 1rem;
+}
+
+.hud-panel::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  border-bottom-right-radius: 1rem;
+}
+
+.hud-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.035) 0,
+    rgba(255, 255, 255, 0.035) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+.text-glow {
+  text-shadow:
+    0 0 18px rgba(103, 232, 249, 0.45),
+    0 0 42px rgba(99, 102, 241, 0.28);
+}
+
+.star-layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+}
+
+.star-layer-far {
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(1px 1px at 90px 110px, rgba(191, 219, 254, 0.7), transparent),
+    radial-gradient(1px 1px at 150px 60px, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1px 1px at 60px 170px, rgba(224, 242, 254, 0.65), transparent),
+    radial-gradient(1px 1px at 190px 190px, rgba(255, 255, 255, 0.45), transparent);
+  background-size: 220px 220px;
+  opacity: 0.55;
+}
+
+.star-layer-near {
+  background-image:
+    radial-gradient(1.5px 1.5px at 40px 80px, rgba(255, 255, 255, 0.95), transparent),
+    radial-gradient(1.5px 1.5px at 180px 40px, rgba(165, 243, 252, 0.85), transparent),
+    radial-gradient(2px 2px at 130px 160px, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1.5px 1.5px at 240px 120px, rgba(221, 214, 254, 0.8), transparent);
+  background-size: 300px 300px;
+  opacity: 0.5;
+}
+
+.planet-orb {
+  position: relative;
+  border-radius: 9999px;
+  transition:
+    transform 0.35s ease,
+    filter 0.35s ease;
+  box-shadow:
+    inset -12px -14px 28px rgba(0, 0, 0, 0.5),
+    inset 8px 8px 20px rgba(255, 255, 255, 0.22);
+}
+
+.planet-orb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.55), transparent 44%);
+  pointer-events: none;
+}
+
+.planet-boss {
+  background: radial-gradient(circle at 32% 28%, #fecdd3, #fb7185 35%, #9f1239 74%, #3b0764);
+  box-shadow:
+    inset -12px -14px 28px rgba(0, 0, 0, 0.5),
+    inset 8px 8px 20px rgba(255, 255, 255, 0.22),
+    0 0 42px rgba(251, 113, 133, 0.45);
+}
+
+.planet-puzzle {
+  background: radial-gradient(circle at 32% 28%, #cffafe, #22d3ee 35%, #2563eb 74%, #1e1b4b);
+  box-shadow:
+    inset -12px -14px 28px rgba(0, 0, 0, 0.5),
+    inset 8px 8px 20px rgba(255, 255, 255, 0.22),
+    0 0 42px rgba(34, 211, 238, 0.45);
+}
+
+.planet-vault {
+  background: radial-gradient(circle at 32% 28%, #fef3c7, #fbbf24 35%, #b45309 74%, #451a03);
+  box-shadow:
+    inset -12px -14px 28px rgba(0, 0, 0, 0.5),
+    inset 8px 8px 20px rgba(255, 255, 255, 0.22),
+    0 0 42px rgba(251, 191, 36, 0.4);
+}
+
+.planet-market {
+  background: radial-gradient(circle at 32% 28%, #ede9fe, #a78bfa 35%, #6d28d9 72%, #1e1b4b);
+  box-shadow:
+    inset -12px -14px 28px rgba(0, 0, 0, 0.5),
+    inset 8px 8px 20px rgba(255, 255, 255, 0.22),
+    0 0 42px rgba(167, 139, 250, 0.45);
+}
+
+.planet-ring {
+  position: absolute;
+  top: 38%;
+  right: -18%;
+  left: -18%;
+  height: 26%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 9999px;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.15);
+  pointer-events: none;
+  transform: rotate(-18deg);
+}
+
+.group:hover .planet-orb,
+.group:focus-visible .planet-orb {
+  filter: brightness(1.12);
+  transform: scale(1.08);
+}
+
+.star-core {
+  background: radial-gradient(circle at 40% 38%, #fff7ed, #fde68a 28%, #fb923c 55%, #7c2d12 82%);
+  box-shadow:
+    0 0 30px rgba(253, 186, 116, 0.85),
+    0 0 80px rgba(251, 146, 60, 0.5),
+    0 0 140px rgba(234, 88, 12, 0.28);
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -3%, 0) scale(1.06);
+  }
+}
+
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-twinkle {
+  animation: twinkle 7s ease-in-out infinite;
+}
+
+.animate-twinkle-slow {
+  animation: twinkle 11s ease-in-out infinite;
+}
+
+.animate-drift {
+  animation: drift 18s ease-in-out infinite;
+}
+
+.animate-floaty {
+  animation: floaty 6s ease-in-out infinite;
+}
+
+.animate-orbit {
+  animation: orbit-spin 46s linear infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Galaxy explorer: full-screen canvas stage and HUD motion
+   -------------------------------------------------------------------------- */
+
+.explore-stage {
+  isolation: isolate;
+  background: #02040d;
+}
+
+.explore-vignette {
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(2, 4, 13, 0.5) 100%);
+}
+
+.explore-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.028) 0,
+    rgba(255, 255, 255, 0.028) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  opacity: 0.35;
+}
+
+@keyframes explore-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.explore-toast {
+  animation: explore-toast-in 0.28s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-twinkle,
+  .animate-twinkle-slow,
+  .animate-drift,
+  .animate-floaty,
+  .animate-orbit,
+  .explore-toast {
+    animation: none;
+  }
+}

@@ -13,6 +13,18 @@ the second, to show the same registry works with a different rules contract.
 2. The registry calls `verify(player, quest_id, moves)` on the quest's rules contract.
 3. If it returns `true`, the registry mints an item. If `false`, nothing is minted.
 
+## Economy and rewards
+- XLM is the only currency. There is no game coin.
+- A win on a quest mints one collectible item into the player's collection.
+  Each registered quest is one challenge or puzzle level, and different
+  quests mint different items.
+- Failed attempts mint nothing and cost no currency. Players can retry as
+  often as they like. One wallet can claim one item per quest.
+- The market uses native XLM. A buyer pays the seller in the same transaction
+  that moves the item to the buyer.
+- The Collection page shows items a player earned or bought.
+- The `/explore` page is a playable 2D galaxy map. Discovery progress there is local demo state stored in the browser only. It does not mint items, award XP or change XLM balances.
+
 The seed for each player is `sha256(address XDR || quest_id)` so the game cannot
 be pre-solved by another player: one player's winning moves fail for everyone else.
 
@@ -21,7 +33,7 @@ be pre-solved by another player: one player's winning moves fail for everyone el
     contracts/registry/       quests, claims, items, market
     contracts/boss-rules/     Stellar Realms boss fight rules
     contracts/puzzle-rules/   Rune Sum rules
-    web/                      React site (Vite, TypeScript, Tailwind, Canvas-free)
+    web/                      React site (Vite, TypeScript, Tailwind, Canvas 2D explorer)
     web/src/rules/            the same rules in TypeScript, for the UI and replay
     shared/vectors.json       test vectors that the Rust tests and the web tests both read
     scripts/deploy.sh         build, deploy and register quests on testnet

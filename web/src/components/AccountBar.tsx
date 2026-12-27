@@ -9,10 +9,10 @@ export function AccountBar() {
 
   if (!address) {
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
-          className="btn-secondary text-sm"
+          className="btn-secondary min-h-9 px-3 py-1.5 text-xs"
           disabled={busy}
           onClick={() => {
             setLocalError(null);
@@ -23,7 +23,7 @@ export function AccountBar() {
         </button>
         <button
           type="button"
-          className="btn-primary text-sm"
+          className="btn-primary min-h-9 px-3 py-1.5 text-xs"
           disabled={busy}
           onClick={() => {
             setLocalError(null);
@@ -41,10 +41,10 @@ export function AccountBar() {
 
   if (mode === 'demo' && balance === null) {
     return (
-      <div className="flex flex-wrap items-center gap-2 text-sm">
+      <div className="flex flex-wrap items-center gap-1.5 text-sm">
         <button
           type="button"
-          className="btn-primary text-sm"
+          className="btn-primary min-h-9 px-3 py-1.5 text-xs"
           disabled={busy}
           onClick={() => void fund().catch(() => undefined)}
         >
@@ -63,7 +63,7 @@ export function AccountBar() {
   }
 
   return (
-    <div className="flex items-center gap-2 text-sm">
+    <div className="flex flex-wrap items-center gap-1.5 text-sm">
       <a
         href={explorerAccountUrl(address)}
         target="_blank"

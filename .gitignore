@@ -21,3 +21,7 @@ web/.vite/
 Thumbs.db
 .idea/
 .vscode/
+
+# Agent scratch
+.freebuff.zip
+summary.md

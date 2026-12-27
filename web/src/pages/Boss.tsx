@@ -99,6 +99,13 @@ export function BossPage() {
             ) : (
               <p className="text-sm text-amber-200">Minting needs the deployed contracts.</p>
             )}
+            <p className="text-xs text-slate-400">
+              You can play again as often as you like. Retries are free, and each wallet can mint
+              one item for this quest.
+            </p>
+            <button type="button" className="btn-secondary" onClick={() => setMoves([])}>
+              Play again
+            </button>
           </div>
         )}
 

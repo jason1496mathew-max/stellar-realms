@@ -52,6 +52,9 @@ export function ClaimButton({ questId, moves, label = 'Claim item' }: ClaimButto
           <Link to={`/item/${result.itemId}`} className="btn-primary">
             Open the item
           </Link>
+          <Link to="/collection" className="btn-secondary">
+            View your collection
+          </Link>
           <a
             className="btn-secondary"
             href={explorerTxUrl(result.hash)}

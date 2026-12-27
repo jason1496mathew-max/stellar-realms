@@ -146,6 +146,10 @@ async function readCall(method: string, args: xdr.ScVal[]): Promise<unknown> {
   return scValToNative(sim.result.retval);
 }
 
+export async function getItemCount(): Promise<number> {
+  return Number(await readCall('get_item_count', []));
+}
+
 export async function getItem(itemId: number): Promise<ItemView> {
   const raw = (await readCall('get_item', [u32(itemId)])) as Record<string, unknown>;
   return {
@@ -158,6 +162,23 @@ export async function getItem(itemId: number): Promise<ItemView> {
     owner: String(raw.owner),
     history: (raw.history as string[]).map(String),
   };
+}
+
+/** Items owned by `address`, newest first. Works for earned and bought items. */
+export function ownedItems<T extends { id: number; owner: string }>(items: T[], address: string): T[] {
+  return items.filter((item) => item.owner === address).sort((a, b) => b.id - a.id);
+}
+
+/** Reads every item that `address` owns. */
+export async function getCollection(address: string): Promise<ItemView[]> {
+  const count = await getItemCount();
+  const all: ItemView[] = [];
+  for (let start = 1; start <= count; start += 10) {
+    const ids: number[] = [];
+    for (let id = start; id <= count && id < start + 10; id++) ids.push(id);
+    all.push(...(await Promise.all(ids.map((id) => getItem(id)))));
+  }
+  return ownedItems(all, address);
 }
 
 export async function getQuest(questId: number): Promise<QuestView> {
