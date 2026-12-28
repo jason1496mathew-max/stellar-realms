@@ -112,9 +112,6 @@ const FAR_BODIES = [
   { fx: 0.12, fy: 0.8, scale: 0.13, rgb: '34, 211, 238', ring: false },
 ] as const;
 
-/** Static space illustration shown behind the sector map. */
-const BACKGROUND_IMAGE_URL = '/explore-bg.jpg';
-
 interface PlanetPalette {
   light: string;
   mid: string;
@@ -153,16 +150,8 @@ export class ExploreRenderer {
   private camera: Vec | null = null;
   private time = 0;
   private emitCarry = 0;
-  private readonly background: HTMLImageElement | null = null;
 
   constructor() {
-    if (typeof Image !== 'undefined') {
-      const image = new Image();
-      image.decoding = 'async';
-      image.src = BACKGROUND_IMAGE_URL;
-      this.background = image;
-    }
-
     const random = seededRandom(0x51e11a2);
     this.layers = STAR_LAYERS.map((config) => {
       const stars: Star[] = [];
@@ -303,19 +292,6 @@ export class ExploreRenderer {
     ctx.fillStyle = '#02040d';
     ctx.fillRect(0, 0, width, height);
 
-    const image = this.background;
-    if (image && image.complete && image.naturalWidth > 0) {
-      // Cover the whole viewport and keep the image centred.
-      const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-      const drawWidth = image.naturalWidth * scale;
-      const drawHeight = image.naturalHeight * scale;
-      ctx.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
-      // Darken the art so the HUD, planets and labels stay easy to read.
-      ctx.fillStyle = 'rgba(2, 4, 13, 0.4)';
-      ctx.fillRect(0, 0, width, height);
-      return;
-    }
-
     for (const nebula of NEBULAS) {
       const px = width * 0.5 + (nebula.x - cam.x * 0.2);
       const py = height * 0.5 + (nebula.y - cam.y * 0.2);
@@ -423,7 +399,7 @@ export class ExploreRenderer {
     ctx.translate(width / 2 - cam.x, height / 2 - cam.y);
 
     // Sector floor and grid.
-    ctx.fillStyle = 'rgba(3, 7, 20, 0.2)';
+    ctx.fillStyle = 'rgba(3, 7, 20, 0.34)';
     ctx.fillRect(0, 0, WORLD.width, WORLD.height);
 
     ctx.lineWidth = 1;
