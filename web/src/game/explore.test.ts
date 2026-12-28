@@ -59,6 +59,12 @@ describe('exploration destinations', () => {
     });
   });
 
+  it('gives every destination a guide hint with its name', () => {
+    for (const destination of DESTINATIONS) {
+      expect(destination.hint).toContain(destination.name);
+    }
+  });
+
   it('starts outside every scan radius', () => {
     expect(nearestDestination(createInitialShip())).toBeNull();
   });

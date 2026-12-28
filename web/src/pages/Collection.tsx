@@ -73,7 +73,7 @@ export function CollectionPage() {
 
       {!address && (
         <div className="card text-sm text-slate-300">
-          Use Play now or Connect wallet in the header to see your items. Win a boss fight or a
+          Use Play now or Connect wallet at the top of the page to see your items. Win a boss fight or a
           puzzle level to earn an item, or buy one on the market.
         </div>
       )}

@@ -18,6 +18,8 @@ export interface Destination {
   name: string;
   tag: string;
   description: string;
+  /** Short hint shown in the destination guide bar on the Explore screen. */
+  hint: string;
   route: string;
   kind: DestinationKind;
   position: Vec;
@@ -70,6 +72,7 @@ export const DESTINATIONS: readonly Destination[] = [
     tag: 'Boss Fight',
     description:
       'A burning world where the Realm Warden waits. Read its intent, then attack or block to win.',
+    hint: 'To fight the boss, go to Ember Prime.',
     route: '/boss',
     kind: 'planet',
     position: { x: 820, y: 700 },
@@ -84,6 +87,7 @@ export const DESTINATIONS: readonly Destination[] = [
     tag: 'Puzzle World',
     description:
       'An icy puzzle world. Pick the runes that add up to the target sum and claim your item.',
+    hint: 'To solve the puzzle, go to Rune-7.',
     route: '/puzzle',
     kind: 'planet',
     position: { x: 3380, y: 680 },
@@ -98,6 +102,7 @@ export const DESTINATIONS: readonly Destination[] = [
     tag: 'Marketplace',
     description:
       'A busy orbital station. Buy and sell relic items with testnet XLM on the marketplace.',
+    hint: 'To buy or sell items, go to Nova Station.',
     route: '/market',
     kind: 'station',
     position: { x: 3320, y: 2180 },
@@ -112,6 +117,7 @@ export const DESTINATIONS: readonly Destination[] = [
     tag: 'Collection',
     description:
       'A golden vault world. Open your collection of items earned by wins and bought on the market.',
+    hint: 'To see your items, go to Celestial Vault.',
     route: '/collection',
     kind: 'vault',
     position: { x: 840, y: 2180 },

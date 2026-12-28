@@ -234,7 +234,7 @@ export function MarketPage() {
 
           {!address && (
             <div className="card text-sm text-slate-300">
-              Use Play now or Connect wallet in the header to list, buy, cancel or transfer.
+              Use Play now or Connect wallet at the top of the page to list, buy, cancel or transfer.
             </div>
           )}
 

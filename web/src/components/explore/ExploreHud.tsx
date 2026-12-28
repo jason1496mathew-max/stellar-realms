@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { AccountBar } from '../AccountBar.tsx';
 import {
   DESTINATIONS,
   WORLD,
@@ -107,6 +107,33 @@ function SectorMinimap({
   );
 }
 
+function DestinationGuide() {
+  return (
+    <section className="hud-panel p-2" aria-label="Destination guide">
+      <p className="mb-1.5 px-0.5 text-[9px] font-semibold tracking-[0.18em] text-cyan-300/80 uppercase">
+        Destination guide
+      </p>
+      <ul className="flex flex-col gap-1.5">
+        {DESTINATIONS.map((destination) => (
+          <li key={destination.id} className="flex items-start gap-1.5">
+            <span
+              aria-hidden
+              className="mt-0.5 h-2 w-2 shrink-0 rounded-full"
+              style={{
+                backgroundColor: destination.color,
+                boxShadow: `0 0 6px rgba(${destination.rgb}, 0.7)`,
+              }}
+            />
+            <p className="text-[9px] leading-snug text-slate-300 sm:text-[10px]">
+              {destination.hint}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function ObjectivePanel({
   discovered,
   navTarget,
@@ -128,17 +155,9 @@ function ObjectivePanel({
       className="hud-panel hud-scanlines pointer-events-auto min-w-0 flex-1 p-2.5 sm:max-w-[360px] sm:p-4"
       aria-labelledby="explore-title"
     >
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[9px] font-semibold tracking-[0.26em] text-cyan-300/80 uppercase">
-          Exploration // Sector 7
-        </p>
-        <Link
-          to="/"
-          className="shrink-0 rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-slate-300 uppercase transition hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-        >
-          ← Hub
-        </Link>
-      </div>
+      <p className="text-[9px] font-semibold tracking-[0.26em] text-cyan-300/80 uppercase">
+        Exploration // Sector 7
+      </p>
 
       <h1
         id="explore-title"
@@ -322,9 +341,6 @@ function PauseOverlay({
           >
             Resume exploration
           </button>
-          <Link to="/" className="btn-secondary min-h-11 px-5 py-2.5 text-sm">
-            Back to hub
-          </Link>
         </div>
 
         <div className="mt-4 grid gap-1.5 border-t border-white/10 pt-3 text-left text-[11px] text-slate-400 sm:grid-cols-2">
@@ -382,7 +398,7 @@ export function ExploreHud({
             onReset={onReset}
           />
 
-          <div className="flex w-[7rem] shrink-0 flex-col items-stretch gap-2 sm:w-48">
+          <div className="flex w-[7rem] shrink-0 flex-col items-stretch gap-2 sm:w-56">
             <SectorMinimap
               snapshot={snapshot}
               discovered={discovered}
@@ -401,7 +417,14 @@ export function ExploreHud({
                 Esc
               </span>
             </button>
+            <div className="hidden sm:block">
+              <DestinationGuide />
+            </div>
           </div>
+        </div>
+
+        <div className="pointer-events-auto flex shrink-0 justify-end">
+          <AccountBar />
         </div>
 
         <div className="flex min-h-8 shrink-0 justify-center">
