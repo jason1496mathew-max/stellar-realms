@@ -1,0 +1,10 @@
+{
+  "description": "Explore a retro pixel-art space RPG with missions, boss battles, puzzles, collectibles, marketplace trading, and Stellar testnet wallet support.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
