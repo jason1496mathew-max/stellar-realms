@@ -6,8 +6,6 @@ import { Icon } from './art/Icon.tsx';
 const NAV = [
   { to: '/hub', label: 'Command', icon: 'command' },
   { to: '/explore', label: 'Explorer', icon: 'explorer' },
-  { to: '/boss', label: 'Boss Arena', icon: 'cross' },
-  { to: '/puzzle', label: 'Rune Vault', icon: 'collection' },
   { to: '/collection', label: 'Collection', icon: 'collection' },
   { to: '/market', label: 'Market', icon: 'market' },
 ] as const;

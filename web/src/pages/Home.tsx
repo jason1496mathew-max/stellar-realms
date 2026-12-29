@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Icon } from '../components/art/Icon.tsx';
 import { GalaxyMap } from '../components/GalaxyMap.tsx';
 import { PlayerHud } from '../components/PlayerHud.tsx';
@@ -31,10 +30,10 @@ function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
 
   const missions = [
     {
-      to: '/boss',
       tag: 'Boss Fight',
       title: 'Defeat the Realm Warden',
       detail: 'Dodge its shots and break its hull to win.',
+      location: 'Ember Prime',
       done: claimedBoss,
       status: !address
         ? 'Connect to track'
@@ -48,10 +47,10 @@ function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
       accent: 'border-2 border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em]',
     },
     {
-      to: '/puzzle',
       tag: 'Puzzle World',
       title: 'Solve Rune Sum',
       detail: 'Pick the runes that add up to the target sum.',
+      location: 'Rune-7',
       done: claimedPuzzle,
       status: !address
         ? 'Connect to track'
@@ -65,10 +64,10 @@ function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
       accent: 'border-2 border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em]',
     },
     {
-      to: '/collection',
       tag: 'Collection',
       title: 'Build your relic collection',
       detail: 'Own items from wins and purchases.',
+      location: 'Celestial Vault',
       done: Boolean(owned && owned.length > 0),
       status:
         owned !== null
@@ -79,10 +78,10 @@ function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
       accent: 'border-2 border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em]',
     },
     {
-      to: '/market',
       tag: 'Marketplace',
       title: 'Trade on the XLM market',
       detail: 'Buy and sell items with testnet XLM.',
+      location: 'Nova Station',
       done: boughtCount > 0,
       status:
         boughtCount > 0
@@ -115,6 +114,9 @@ function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
       </div>
 
       <p className="px-1 text-xs leading-snug text-ink/75">{syncText}</p>
+      <p className="border-2 border-dashed border-ink px-3 py-2 text-xs leading-snug">
+        Use Explore Galaxy to fly to a world. Missions open there.
+      </p>
 
       {!contractsReady() && (
         <p className="border-2 border-ink bg-night px-3 py-2 text-xs text-paper">
@@ -124,11 +126,7 @@ function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
 
       <div className="flex flex-col gap-2">
         {missions.map((mission) => (
-          <Link
-            key={mission.to}
-            to={mission.to}
-            className="group border-2 border-ink p-3 transition-colors hover:bg-ink hover:text-paper"
-          >
+          <div key={mission.title} className="border-2 border-ink p-3">
             <div className="flex items-start gap-2">
               <span
                 aria-hidden
@@ -150,12 +148,14 @@ function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
                 </p>
                 <p className="mt-1 text-xs leading-snug opacity-80">{mission.detail}</p>
                 <p className="mt-1 text-[11px] font-bold uppercase tracking-wider">
+                  Where: {mission.location}
+                </p>
+                <p className="mt-1 text-[11px] font-bold uppercase tracking-wider">
                   {mission.status}
                 </p>
               </div>
-              <Icon name="diagonal" size={14} className="opacity-70" />
             </div>
-          </Link>
+          </div>
         ))}
       </div>
 

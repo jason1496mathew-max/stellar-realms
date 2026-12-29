@@ -214,8 +214,8 @@ run on every push in `.github/workflows/ci.yml`.
    item #1.
 3. Open the item page. It replays the winning moves and shows the explorer
    links. It needs no wallet.
-4. Back on the boss page, use **Try to cheat**. The contract rejects the losing
-   moves and no item is minted.
+4. Claims are verified by the contract. A losing or edited move list is rejected
+   by the contract and no item is minted.
 5. Open the puzzle, solve it, claim item #2. Same registry, different rules
    contract, no registry change.
 6. Open the market, list item #1 for 5 XLM, then buy it from a second account

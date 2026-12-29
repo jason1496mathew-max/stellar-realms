@@ -113,11 +113,8 @@ export function CollectionPage() {
           <p className="font-pixel text-2xl leading-none font-bold uppercase">You have no items yet.</p>
           <p>Failed attempts cost no XLM and mint nothing. Keep trying as often as you like.</p>
           <div className="flex flex-wrap gap-3">
-            <Link to="/boss" className="btn-primary">
-              Play the boss fight
-            </Link>
-            <Link to="/puzzle" className="btn-secondary">
-              Play the puzzle
+            <Link to="/explore" className="btn-primary">
+              Explore the galaxy
             </Link>
           </div>
         </div>

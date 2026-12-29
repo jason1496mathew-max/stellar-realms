@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheatPanel } from '../components/CheatPanel.tsx';
 import { ClaimButton } from '../components/ClaimButton.tsx';
 import { PageHeader } from '../components/ui/PageHeader.tsx';
 import { BOSS_QUEST_ID, contractsReady } from '../config.ts';
@@ -360,8 +359,8 @@ export function BossPage() {
                 New boss pattern
               </button>
             )}
-            <Link to="/puzzle" className="btn-secondary">
-              Try the Rune Sum puzzle
+            <Link to="/explore" className="btn-secondary">
+              Return to galaxy map
             </Link>
           </div>
         </div>
@@ -387,13 +386,6 @@ export function BossPage() {
         </div>
       )}
 
-      {counts && questId && (
-        <CheatPanel
-          questId={questId}
-          badMoves={[0]}
-          description="One idle tick leaves the fight unfinished. Send that list to the registry and watch it reject the claim."
-        />
-      )}
     </div>
   );
 }

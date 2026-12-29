@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CheatPanel } from '../components/CheatPanel.tsx';
 import { ClaimButton } from '../components/ClaimButton.tsx';
 import { SpaceArt, type SpaceArtType } from '../components/art/SpaceArt.tsx';
 import { PageHeader } from '../components/ui/PageHeader.tsx';
@@ -110,10 +109,10 @@ export function PuzzlePage() {
             </button>
           )}
 
-          {won && (
+          {(won || (counts && questId)) && (
             <div className="card space-y-3">
               <p className="font-pixel text-2xl leading-none font-bold uppercase">
-                The runes match. Claim your item.
+                {won ? 'The runes match. Claim your item.' : 'Claim check: the contract verifies your runes.'}
               </p>
               {counts && questId ? (
                 <ClaimButton questId={questId} moves={chosen} />
@@ -132,21 +131,15 @@ export function PuzzlePage() {
                 </div>
               )}
               <p className="text-xs">
-                You can try again as often as you like. Retries are free, and each wallet can mint
-                one item for this quest.
+                Every claim is checked by the contract. Valid runes mint the item; invalid runes are
+                rejected. You can try again as often as you like, and each wallet can mint one item
+                for this quest.
               </p>
             </div>
           )}
         </div>
       </section>
 
-      {counts && questId && (
-        <CheatPanel
-          questId={questId}
-          badMoves={[0]}
-          description="One rune alone almost never matches the target. Send that claim and watch it reject."
-        />
-      )}
     </div>
   );
 }

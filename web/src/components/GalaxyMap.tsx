@@ -8,7 +8,6 @@ interface GalaxyMapProps {
 }
 
 interface Planet {
-  to: string;
   tag: string;
   name: string;
   description: string;
@@ -19,14 +18,13 @@ interface Planet {
   status: string;
 }
 
-/** Interactive galaxy map. Each planet opens an existing game route. */
+/** Galaxy map. Worlds are shown for information; travel happens in Explore Galaxy. */
 export function GalaxyMap({ owned }: GalaxyMapProps) {
   const bossClaimed = owned?.some((item) => item.questId === BOSS_QUEST_ID) ?? false;
   const puzzleClaimed = owned?.some((item) => item.questId === PUZZLE_QUEST_ID) ?? false;
 
   const planets: Planet[] = [
     {
-      to: '/boss',
       tag: 'Boss Fight',
       name: 'The Realm Warden',
       description: 'Read the intent. Attack or block. Claim the item.',
@@ -37,7 +35,6 @@ export function GalaxyMap({ owned }: GalaxyMapProps) {
       status: owned === null ? 'Open world' : bossClaimed ? 'Item claimed' : 'No item yet',
     },
     {
-      to: '/puzzle',
       tag: 'Puzzle World',
       name: 'Rune Sum',
       description: 'Pick runes that add up to the target.',
@@ -47,7 +44,6 @@ export function GalaxyMap({ owned }: GalaxyMapProps) {
       status: owned === null ? 'Open world' : puzzleClaimed ? 'Item claimed' : 'No item yet',
     },
     {
-      to: '/collection',
       tag: 'Collection',
       name: 'Vault of Relics',
       description: 'See the items you earned and bought.',
@@ -58,7 +54,6 @@ export function GalaxyMap({ owned }: GalaxyMapProps) {
       status: owned === null ? 'View vault' : `${owned.length} item${owned.length === 1 ? '' : 's'}`,
     },
     {
-      to: '/market',
       tag: 'Marketplace',
       name: 'Trade Station',
       description: 'List, buy and transfer items for XLM.',
@@ -79,9 +74,6 @@ export function GalaxyMap({ owned }: GalaxyMapProps) {
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="hidden border border-ink px-2 py-1 text-[11px] font-bold uppercase tracking-[0.14em] sm:inline">
-            Choose a world
-          </span>
           <Link
             to="/explore"
             className="btn-secondary min-h-9 gap-1.5 px-3 py-1.5 text-xs"
@@ -112,11 +104,9 @@ export function GalaxyMap({ owned }: GalaxyMapProps) {
 
         <div className="relative grid grid-cols-2 gap-3 sm:block sm:h-full">
           {planets.map((planet) => (
-            <Link
-              key={planet.to}
-              to={planet.to}
-              aria-label={`${planet.tag}: ${planet.name}`}
-              className={`group flex flex-col items-center gap-2 border-2 border-paper/40 bg-night p-3 text-center text-paper transition duration-300 hover:border-paper sm:absolute sm:w-44 sm:border-0 sm:bg-transparent sm:p-0 ${planet.position}`}
+            <div
+              key={planet.name}
+              className={`flex flex-col items-center gap-2 border-2 border-paper/40 bg-night p-3 text-center text-paper sm:absolute sm:w-44 sm:border-0 sm:bg-transparent sm:p-0 ${planet.position}`}
             >
               <div
                 className="animate-floaty relative flex h-16 w-16 items-center justify-center sm:h-24 sm:w-24"
@@ -138,7 +128,7 @@ export function GalaxyMap({ owned }: GalaxyMapProps) {
               <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-haze">
                 {planet.status}
               </span>
-            </Link>
+            </div>
           ))}
         </div>
       </div>

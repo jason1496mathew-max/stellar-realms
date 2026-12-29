@@ -21,9 +21,6 @@ export function StartPage() {
       aria-label="Stellar Realms start screen"
     >
       <div className="pointer-events-none absolute inset-x-0 top-6 flex flex-col items-center gap-3 px-4 text-center sm:top-12">
-        <span className="flex items-center gap-2.5 border border-paper/70 bg-night/70 px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em]">
-          <span aria-hidden className="size-2 bg-paper" /> Deep space transmission
-        </span>
         <h1 className="font-pixel text-[clamp(2.8rem,8vw,5.5rem)] leading-[0.9] font-bold tracking-[-0.035em] uppercase drop-shadow-[4px_4px_0_rgba(0,0,0,0.85)]">
           Stellar Realms
           <span className="text-ash">.</span>
@@ -42,7 +39,7 @@ export function StartPage() {
       </button>
 
       <p className="absolute inset-x-0 bottom-4 px-4 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-haze">
-        Black-and-white space RPG · Stellar testnet
+        Stellar testnet
       </p>
     </section>
   );
