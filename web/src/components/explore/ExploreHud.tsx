@@ -59,7 +59,9 @@ function SectorMinimap({
     <div className="hud-panel p-2" aria-label="Sector minimap">
       <div className="mb-1 flex items-center justify-between gap-1 px-0.5">
         <span className="text-[9px] font-bold tracking-[0.16em] uppercase">Sector map</span>
-        <span className="font-mono text-[9px]">{discovered.length}/4</span>
+        <span className="font-mono text-[9px]">
+          {discovered.length}/{DESTINATIONS.length}
+        </span>
       </div>
       <div
         role="img"
@@ -191,8 +193,8 @@ function ObjectivePanel({
 
       <p className="mt-1.5 text-[10px] leading-snug text-ink/75 sm:text-[11px]">
         {allFound
-          ? 'All four beacons are scanned. Enter any destination to play.'
-          : 'Fly near a beacon to scan it. Enter a discovered destination to play.'}
+          ? 'All six beacons are scanned. Enter an open destination to play.'
+          : 'Fly near a beacon to scan it. Enter a discovered open destination to play.'}
       </p>
 
       <div className="mt-2 flex items-center gap-2 border-2 border-ink bg-night px-2 py-1.5 text-paper">
@@ -242,6 +244,7 @@ function DiscoveryCard({
   destination: Destination;
   onEnter: (destination: Destination) => void;
 }) {
+  const upcoming = destination.status === 'upcoming';
   return (
     <section
       className="hud-panel hud-scanlines pointer-events-auto mx-auto w-full max-w-[440px] p-3 sm:p-4"
@@ -254,7 +257,7 @@ function DiscoveryCard({
               {destination.tag}
             </span>
             <span className="text-[10px] font-bold uppercase tracking-[0.12em]">
-              ✦ Destination in range
+              {upcoming ? 'Under preparation' : '✦ Destination in range'}
             </span>
           </div>
           <h2 className="mt-1 font-pixel text-2xl leading-none font-bold uppercase">
@@ -262,16 +265,24 @@ function DiscoveryCard({
           </h2>
           <p className="mt-1 text-[11px] leading-snug sm:text-xs">{destination.description}</p>
         </div>
-        <div className="flex shrink-0 flex-col items-center gap-1 self-center">
-          <button
-            type="button"
-            onClick={() => onEnter(destination)}
-            className="btn-primary min-h-11 px-4 py-2"
-          >
-            Enter <span aria-hidden>→</span>
-          </button>
-          <p className="hidden text-[9px] font-bold tracking-wider uppercase sm:block">or press E</p>
-        </div>
+        {upcoming ? (
+          <div className="shrink-0 self-center border-2 border-dashed border-ink px-2.5 py-2 text-center text-[10px] leading-tight font-bold uppercase tracking-wide">
+            Under preparation
+            <br />
+            <span className="font-normal normal-case">Will be available soon</span>
+          </div>
+        ) : (
+          <div className="flex shrink-0 flex-col items-center gap-1 self-center">
+            <button
+              type="button"
+              onClick={() => onEnter(destination)}
+              className="btn-primary min-h-11 px-4 py-2"
+            >
+              Enter <span aria-hidden>→</span>
+            </button>
+            <p className="hidden text-[9px] font-bold tracking-wider uppercase sm:block">or press E</p>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -421,8 +432,17 @@ export function ExploreHud({
                 ✦
               </span>
               <p className="text-[10px] font-bold tracking-[0.12em] uppercase sm:text-[11px]">
-                Destination discovered:{' '}
-                <span style={{ color: toast.color }}>{toast.name}</span>
+                {toast.status === 'upcoming' ? (
+                  <>
+                    Under preparation:{' '}
+                    <span style={{ color: toast.color }}>{toast.name}</span> · will be available soon
+                  </>
+                ) : (
+                  <>
+                    Destination discovered:{' '}
+                    <span style={{ color: toast.color }}>{toast.name}</span>
+                  </>
+                )}
               </p>
             </div>
           )}

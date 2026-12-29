@@ -120,7 +120,7 @@ interface PlanetPalette {
   bandRgb: string;
 }
 
-const PLANET_PALETTES: Record<'ember' | 'rune' | 'vault', PlanetPalette> = {
+const PLANET_PALETTES: Partial<Record<DestinationId, PlanetPalette>> = {
   ember: {
     light: '#ffe4d6',
     mid: '#fb7185',
@@ -141,6 +141,20 @@ const PLANET_PALETTES: Record<'ember' | 'rune' | 'vault', PlanetPalette> = {
     dark: '#b45309',
     deep: '#451a03',
     bandRgb: '255, 251, 235',
+  },
+  aurora: {
+    light: '#d1fae5',
+    mid: '#34d399',
+    dark: '#047857',
+    deep: '#064e3b',
+    bandRgb: '236, 253, 245',
+  },
+  vespera: {
+    light: '#fce7f3',
+    mid: '#f472b6',
+    dark: '#be185d',
+    deep: '#500724',
+    bandRgb: '253, 242, 248',
   },
 };
 
@@ -517,7 +531,7 @@ export class ExploreRenderer {
       return;
     }
 
-    const palette = destination.id === 'vault' ? PLANET_PALETTES.vault : destination.id === 'rune' ? PLANET_PALETTES.rune : PLANET_PALETTES.ember;
+    const palette = PLANET_PALETTES[destination.id] ?? PLANET_PALETTES.ember!;
 
     // Back half of the vault ring sits behind the planet.
     if (destination.kind === 'vault') {
@@ -792,7 +806,10 @@ export class ExploreRenderer {
   ): void {
     const x = destination.position.x;
     const y = destination.position.y + destination.radius + (destination.kind === 'station' ? 48 : 42);
-    const roleText = `${destination.tag.toUpperCase()}${visited ? '  ·  VISITED' : ''}`;
+    const roleText =
+      destination.status === 'upcoming'
+        ? `${destination.tag.toUpperCase()}  ·  UNDER PREPARATION`
+        : `${destination.tag.toUpperCase()}${visited ? '  ·  VISITED' : ''}`;
 
     ctx.save();
     ctx.textAlign = 'center';

@@ -44,19 +44,34 @@ function fakeStorage() {
 }
 
 describe('exploration destinations', () => {
-  it('has the four required destinations and routes', () => {
+  it('has four open destinations and two planets under preparation', () => {
     expect(DESTINATIONS.map((destination) => destination.name)).toEqual([
       'Ember Prime',
       'Rune-7',
       'Nova Station',
       'Celestial Vault',
+      'Aurora-9',
+      'Vespera',
     ]);
     expect(Object.fromEntries(DESTINATIONS.map((d) => [d.id, d.route]))).toEqual({
       ember: '/boss',
       rune: '/puzzle',
       nova: '/market',
       vault: '/collection',
+      aurora: null,
+      vespera: null,
     });
+  });
+
+  it('marks the two new planets as under preparation with no route', () => {
+    const upcoming = DESTINATIONS.filter((destination) => destination.status === 'upcoming');
+    expect(upcoming.map((destination) => destination.name)).toEqual(['Aurora-9', 'Vespera']);
+    for (const destination of upcoming) {
+      expect(destination.kind).toBe('planet');
+      expect(destination.route).toBeNull();
+      expect(destination.description).toMatch(/under preparation/i);
+      expect(destination.description).toMatch(/available soon/i);
+    }
   });
 
   it('gives every destination a guide hint with its name', () => {
@@ -86,15 +101,21 @@ describe('exploration destinations', () => {
     const ship = createInitialShip();
     const none = new Set<DestinationId>();
     const first = getNavigationTarget(ship, none);
-    expect(first.destination.id).toBe('nova');
-    expect(first.distance).toBeGreaterThan(1000);
+    expect(first.destination.id).toBe('aurora');
+    expect(first.distance).toBeGreaterThan(900);
 
-    const second = getNavigationTarget(ship, new Set<DestinationId>(['nova']));
-    expect(second.destination.id).toBe('ember');
+    const second = getNavigationTarget(ship, new Set<DestinationId>(['aurora']));
+    expect(second.destination.id).toBe('vespera');
+
+    const open = getNavigationTarget(
+      ship,
+      new Set<DestinationId>(['aurora', 'vespera', 'nova']),
+    );
+    expect(open.destination.id).toBe('ember');
   });
 
   it('points navigation at the closest destination after all are discovered', () => {
-    const all = new Set<DestinationId>(['ember', 'rune', 'nova', 'vault']);
+    const all = new Set<DestinationId>(['ember', 'rune', 'nova', 'vault', 'aurora', 'vespera']);
     const vault = DESTINATIONS.find((destination) => destination.id === 'vault')!;
     const target = getNavigationTarget(
       { x: vault.position.x + 30, y: vault.position.y },

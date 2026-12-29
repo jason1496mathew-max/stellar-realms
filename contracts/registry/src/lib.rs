@@ -20,11 +20,10 @@ pub enum RegistryError {
     QuestNotFound = 1,
     ItemNotFound = 2,
     InvalidMoves = 3,
-    AlreadyClaimed = 4,
-    NotOwner = 5,
-    NotListed = 6,
-    PriceMismatch = 7,
-    BadPrice = 8,
+    NotOwner = 4,
+    NotListed = 5,
+    PriceMismatch = 6,
+    BadPrice = 7,
 }
 
 #[contracttype]
@@ -37,7 +36,6 @@ pub enum DataKey {
     Quest(u32),
     Item(u32),
     Listing(u32),
-    Claimed(u32, Address),
 }
 
 #[contracttype]
@@ -183,10 +181,6 @@ impl Registry {
     ) -> Result<u32, RegistryError> {
         player.require_auth();
         let quest = load_quest(&env, quest_id)?;
-        let claimed_key = DataKey::Claimed(quest_id, player.clone());
-        if env.storage().persistent().has(&claimed_key) {
-            return Err(RegistryError::AlreadyClaimed);
-        }
 
         // Call the rules contract: verify(player, quest_id, moves) -> bool.
         let args = Vec::from_array(
@@ -234,9 +228,6 @@ impl Registry {
         let item_key = DataKey::Item(item_id);
         env.storage().persistent().set(&item_key, &item);
         bump_persistent(&env, &item_key);
-
-        env.storage().persistent().set(&claimed_key, &true);
-        bump_persistent(&env, &claimed_key);
 
         ClaimEvent {
             player,

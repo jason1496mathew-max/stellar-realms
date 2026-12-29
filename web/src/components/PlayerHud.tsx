@@ -42,7 +42,7 @@ export function PlayerHud({ ownedCount, ownedStatus }: PlayerHudProps) {
             <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-ink/70">
               {address
                 ? mode === 'demo'
-                  ? 'Demo account, testnet'
+                  ? 'Testnet wallet (Play now)'
                   : 'Connected wallet'
                 : 'Visitor profile'}
             </p>
@@ -86,7 +86,7 @@ export function PlayerHud({ ownedCount, ownedStatus }: PlayerHudProps) {
       {!address && (
         <div className="flex flex-col gap-2 border-t-2 border-ink p-4 sm:flex-row sm:items-center">
           <p className="text-sm sm:mr-auto">
-            Start in one click with a testnet demo account. No wallet, no real value.
+            Play now makes a free testnet wallet in this browser. It comes with test XLM that has no real money value.
           </p>
           <button
             type="button"

@@ -16,8 +16,8 @@ interface MissionPanelProps {
 }
 
 function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
-  const claimedBoss = owned?.some((item) => item.questId === BOSS_QUEST_ID) ?? false;
-  const claimedPuzzle = owned?.some((item) => item.questId === PUZZLE_QUEST_ID) ?? false;
+  const bossCount = owned?.filter((item) => item.questId === BOSS_QUEST_ID).length ?? 0;
+  const puzzleCount = owned?.filter((item) => item.questId === PUZZLE_QUEST_ID).length ?? 0;
   const boughtCount =
     address && owned ? owned.filter((item) => item.originalEarner !== address).length : 0;
 
@@ -34,15 +34,15 @@ function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
       title: 'Defeat the Realm Warden',
       detail: 'Dodge its shots and break its hull to win.',
       location: 'Ember Prime',
-      done: claimedBoss,
+      done: bossCount > 0,
       status: !address
         ? 'Connect to track'
         : owned === null
           ? ownedStatus === 'loading'
             ? 'Syncing...'
             : 'Open'
-          : claimedBoss
-            ? 'Complete: item claimed'
+          : bossCount > 0
+            ? `${bossCount} item${bossCount === 1 ? '' : 's'} claimed`
             : 'Open: no item claimed yet',
       accent: 'border-2 border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em]',
     },
@@ -51,15 +51,15 @@ function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
       title: 'Solve Rune Sum',
       detail: 'Pick the runes that add up to the target sum.',
       location: 'Rune-7',
-      done: claimedPuzzle,
+      done: puzzleCount > 0,
       status: !address
         ? 'Connect to track'
         : owned === null
           ? ownedStatus === 'loading'
             ? 'Syncing...'
             : 'Open'
-          : claimedPuzzle
-            ? 'Complete: item claimed'
+          : puzzleCount > 0
+            ? `${puzzleCount} item${puzzleCount === 1 ? '' : 's'} claimed`
             : 'Open: no item claimed yet',
       accent: 'border-2 border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em]',
     },

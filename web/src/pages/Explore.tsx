@@ -71,7 +71,10 @@ export function ExplorePage() {
   const pause = useCallback(() => applyPause(true), [applyPause]);
   const resume = useCallback(() => applyPause(false), [applyPause]);
   const handleEnter = useCallback(
-    (destination: Destination) => navigate(destination.route),
+    (destination: Destination) => {
+      if (!destination.route) return;
+      navigate(destination.route);
+    },
     [navigate],
   );
   const handleTouchChange = useCallback((vector: InputVector) => {
@@ -156,8 +159,10 @@ export function ExplorePage() {
         if (event.repeat || pausedRef.current) return;
         const id = nearbyRef.current;
         if (!id) return;
+        const destination = getDestination(id);
+        if (!destination.route) return;
         event.preventDefault();
-        navigate(getDestination(id).route);
+        navigate(destination.route);
       }
     };
 
@@ -321,7 +326,7 @@ export function ExplorePage() {
         ref={canvasRef}
         className="absolute inset-0 block h-full w-full touch-none grayscale"
         role="img"
-        aria-label="Interactive galaxy map with a player spaceship, four destinations and a minimap in the HUD."
+        aria-label="Interactive galaxy map with a player spaceship, six destinations and a minimap in the HUD."
       />
       <div aria-hidden className="explore-vignette pointer-events-none absolute inset-0 z-[1]" />
       <div aria-hidden className="explore-scanlines pointer-events-none absolute inset-0 z-[2]" />

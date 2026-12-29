@@ -65,6 +65,17 @@ export function ClaimButton({ questId, moves, label = 'Claim item' }: ClaimButto
           >
             See the transaction
           </a>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => {
+              setResult(null);
+              setStatus(null);
+              setError(null);
+            }}
+          >
+            Claim another
+          </button>
         </div>
       </div>
     );

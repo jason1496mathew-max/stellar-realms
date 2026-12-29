@@ -50,7 +50,7 @@ export function AccountBar() {
           disabled={busy}
           onClick={() => void fund().catch(() => undefined)}
         >
-          {busy ? 'Funding...' : 'Fund demo account'}
+          {busy ? 'Funding...' : 'Add test XLM'}
         </button>
         {error && <span className="border border-ink px-2 py-1 text-xs font-bold">{error}</span>}
         <button
@@ -81,7 +81,7 @@ export function AccountBar() {
           mode === 'demo' ? 'bg-ink text-paper' : 'bg-paper text-ink'
         }`}
       >
-        {mode === 'demo' ? 'Testnet demo account, no real value' : 'Wallet'}
+        {mode === 'demo' ? 'Testnet wallet · play XLM' : 'Wallet'}
       </span>
       <button
         type="button"

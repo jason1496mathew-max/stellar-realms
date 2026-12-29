@@ -74,11 +74,10 @@ const ERROR_TEXT: Record<number, string> = {
   1: 'That quest does not exist.',
   2: 'That item does not exist.',
   3: 'Rejected: the moves do not win the game, so no item is minted.',
-  4: 'This wallet already claimed an item for this quest.',
-  5: 'Only the owner can do that.',
-  6: 'That item is not for sale.',
-  7: 'The price changed. Reload the market and try again.',
-  8: 'The price must be more than zero.',
+  4: 'Only the owner can do that.',
+  5: 'That item is not for sale.',
+  6: 'The price changed. Reload the market and try again.',
+  7: 'The price must be more than zero.',
 };
 
 /** Turns a contract error number or a raw host error into one plain sentence. */
@@ -262,8 +261,8 @@ async function waitForTransaction(hash: string): Promise<void> {
 }
 
 /**
- * Simulates a claim without signing. Used by the "Try to cheat" panel so a
- * bad move list can be sent to the real contract with no risk of a mint.
+ * Simulates a claim without signing, so a move list can be checked against the
+ * real contract with no risk of a mint.
  */
 export async function simulateClaim(
   address: string,

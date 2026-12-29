@@ -33,7 +33,7 @@ Constructor: `admin`, `pay_token` (native XLM asset contract).
 |---|---|---|
 | register_quest(creator, rules, title) -> quest_id | creator | Starts unverified |
 | set_verified(quest_id, bool) | admin | For reviewed rules |
-| claim(player, quest_id, moves) -> item_id | player | Calls rules.verify; one per wallet per quest |
+| claim(player, quest_id, moves) -> item_id | player | Calls rules.verify; a wallet can claim the same quest again |
 | get_quest(id), get_item(id), get_item_count() | none | Item ids are 1..=count |
 | transfer(from, to, item_id) | from | Cancels any listing |
 | list(owner, item_id, price) | owner | price > 0 |
@@ -45,16 +45,17 @@ Quest: id, creator, rules address, title, verified.
 Each registered quest is one challenge or puzzle level. A win on it mints an
 item tied to that quest_id. There is one currency (XLM, set as pay_token);
 claims and failed attempts do not use it. Players can retry as often as they
-like. A wallet can claim one item per quest.
+like. Each valid claim mints a new item, so a wallet can claim the same quest
+reward again every time it wins.
 
-Errors (typed): QuestNotFound, ItemNotFound, InvalidMoves, AlreadyClaimed, NotOwner, NotListed, PriceMismatch, BadPrice.
+Errors (typed): QuestNotFound, ItemNotFound, InvalidMoves, NotOwner, NotListed, PriceMismatch, BadPrice.
 Emit events for claim, transfer, list, cancel and sale.
-Extend TTL for instance, quest, item, listing and claimed entries.
+Extend TTL for instance, quest, item and listing entries.
 Do not rely on events for history; read it from storage.
 
 ## Required tests
 - Losing, empty, oversized, unknown and unfinished move lists are rejected; no item is created.
-- A second claim by the same wallet fails.
+- A second claim by the same wallet on the same quest mints another item.
 - A fixed pair of test addresses where A's winning moves fail for B (both games).
 - Claim without the player's auth fails.
 - Unauthorised transfer, buying a cancelled listing, wrong expected price and insufficient balance fail.

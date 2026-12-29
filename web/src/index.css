@@ -265,6 +265,17 @@
   background-position: 0 0, 2px 2px;
 }
 
+.planet-aurora {
+  background-color: #2b2b28;
+  background-image: radial-gradient(#eeede7 1px, transparent 1.2px);
+  background-size: 6px 6px;
+}
+
+.planet-vespera {
+  background-color: #151513;
+  background-image: repeating-linear-gradient(-45deg, #eeede7 0 1px, transparent 1px 6px);
+}
+
 .planet-ring {
   position: absolute;
   top: 38%;

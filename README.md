@@ -40,8 +40,8 @@ everyone else.
 - **Start screen** (`/`): the first page when the game opens. The tunnel art
   fills the screen and a Play button sits in the exact middle. Play enters the
   command hub; the start screen is not linked from inside the game.
-- **Command hub** (`/hub`): the galaxy map. Four planets open the existing
-  routes.
+- **Command hub** (`/hub`): the galaxy map. Six worlds are shown for
+  information; travel happens in Explore Galaxy.
 - **Collection** (`/collection`): items the account earned or bought.
 - **Market** (`/market`): browse the items for sale and buy one, or list, cancel
   and transfer your own items for XLM.
@@ -57,7 +57,8 @@ practice round with a random seed. Wins do not mint.
 - A win on a quest mints one collectible item into the player's collection.
   Different quests mint different items.
 - Failed attempts mint nothing and cost no currency. Players can retry as often
-  as they like. One wallet can claim one item per quest.
+  as they like. Each valid claim mints another item, so a wallet can win the same
+  quest again and get the same reward again.
 - The market uses native XLM. A buyer pays the seller in the same transaction
   that moves the item to the buyer.
 - The explorer's discovery progress is local demo state in the browser. It does
@@ -225,9 +226,10 @@ run on every push in `.github/workflows/ci.yml`.
 ## Limits
 
 - A valid win is proven, not that a human played. Bots can solve both games.
-- Extra wallets can claim extra items, one per wallet per quest.
+- Extra wallets can claim extra items, and the same wallet can claim the same quest reward again.
 - The contracts are unaudited and run on Stellar testnet only.
-- The explorer map's progress is local demo state, not on chain.
+- The explorer map's progress is local demo state, not on chain. Aurora-9 and
+  Vespera are under preparation and show a notice when scanned.
 - All names and art are original.
 
 ## Docs

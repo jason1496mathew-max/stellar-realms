@@ -132,8 +132,8 @@ export function PuzzlePage() {
               )}
               <p className="text-xs">
                 Every claim is checked by the contract. Valid runes mint the item; invalid runes are
-                rejected. You can try again as often as you like, and each wallet can mint one item
-                for this quest.
+                rejected. Each valid claim mints another item, so you can win this quest again as
+                often as you like.
               </p>
             </div>
           )}

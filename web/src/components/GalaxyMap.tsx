@@ -20,8 +20,8 @@ interface Planet {
 
 /** Galaxy map. Worlds are shown for information; travel happens in Explore Galaxy. */
 export function GalaxyMap({ owned }: GalaxyMapProps) {
-  const bossClaimed = owned?.some((item) => item.questId === BOSS_QUEST_ID) ?? false;
-  const puzzleClaimed = owned?.some((item) => item.questId === PUZZLE_QUEST_ID) ?? false;
+  const bossCount = owned?.filter((item) => item.questId === BOSS_QUEST_ID).length ?? 0;
+  const puzzleCount = owned?.filter((item) => item.questId === PUZZLE_QUEST_ID).length ?? 0;
 
   const planets: Planet[] = [
     {
@@ -32,7 +32,7 @@ export function GalaxyMap({ owned }: GalaxyMapProps) {
       ring: true,
       position: 'sm:left-[4%] sm:top-[5%]',
       delay: '0s',
-      status: owned === null ? 'Open world' : bossClaimed ? 'Item claimed' : 'No item yet',
+      status: owned === null ? 'Open world' : bossCount > 0 ? `${bossCount} item${bossCount === 1 ? '' : 's'} claimed` : 'No item yet',
     },
     {
       tag: 'Puzzle World',
@@ -41,7 +41,26 @@ export function GalaxyMap({ owned }: GalaxyMapProps) {
       planetClass: 'planet-puzzle',
       position: 'sm:right-[5%] sm:top-[5%]',
       delay: '1.2s',
-      status: owned === null ? 'Open world' : puzzleClaimed ? 'Item claimed' : 'No item yet',
+      status: owned === null ? 'Open world' : puzzleCount > 0 ? `${puzzleCount} item${puzzleCount === 1 ? '' : 's'} claimed` : 'No item yet',
+    },
+    {
+      tag: 'New World',
+      name: 'Aurora-9',
+      description: 'Under preparation. Will be available soon.',
+      planetClass: 'planet-aurora',
+      position: 'sm:top-[4%] sm:left-1/2 sm:-translate-x-1/2',
+      delay: '1.6s',
+      status: 'Under preparation',
+    },
+    {
+      tag: 'New World',
+      name: 'Vespera',
+      description: 'Under preparation. Will be available soon.',
+      planetClass: 'planet-vespera',
+      ring: true,
+      position: 'sm:bottom-[4%] sm:left-1/2 sm:-translate-x-1/2',
+      delay: '2.4s',
+      status: 'Under preparation',
     },
     {
       tag: 'Collection',
@@ -68,7 +87,7 @@ export function GalaxyMap({ owned }: GalaxyMapProps) {
     <section className="hud-panel overflow-hidden p-3 sm:p-4" aria-label="Galaxy map">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 px-1">
         <div>
-          <p className="label mb-1">02 / Sector map // 04 signals</p>
+          <p className="label mb-1">02 / Sector map // 06 signals</p>
           <h1 className="font-pixel text-[clamp(1.7rem,4vw,2.6rem)] leading-[0.92] font-bold tracking-[-0.03em] uppercase">
             Stellar Realms Command Hub
           </h1>
@@ -84,7 +103,7 @@ export function GalaxyMap({ owned }: GalaxyMapProps) {
         </div>
       </div>
 
-      <div className="relative overflow-hidden border-2 border-ink bg-night p-3 text-paper sm:h-[530px] sm:p-0">
+      <div className="relative overflow-hidden border-2 border-ink bg-night p-3 text-paper sm:h-[580px] sm:p-0">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="star-layer star-layer-far animate-twinkle" />
           <div className="star-layer star-layer-near animate-twinkle-slow" />

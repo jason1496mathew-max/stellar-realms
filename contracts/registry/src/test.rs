@@ -290,7 +290,7 @@ fn losing_empty_oversized_unknown_unfinished_and_after_victory_moves_are_rejecte
 }
 
 #[test]
-fn second_claim_by_same_wallet_fails_but_other_wallets_can_claim() {
+fn same_wallet_can_repeat_a_claim_and_other_wallets_can_claim() {
     let env = Env::default();
     let (_admin, _token, _registry, client) = setup(&env);
     let creator = Address::generate(&env);
@@ -302,21 +302,28 @@ fn second_claim_by_same_wallet_fails_but_other_wallets_can_claim() {
 
     let first = client.claim(&player, &quest_id, &moves);
     assert_eq!(first, 1);
+
+    // The same wallet can win the same quest again and mint another copy.
+    let second = client.claim(&player, &quest_id, &moves);
+    assert_eq!(second, 2);
+    let repeated = client.get_item(&second);
+    assert_eq!(repeated.quest_id, quest_id);
+    assert_eq!(repeated.owner, player);
+    assert_eq!(repeated.original_earner, player);
+
+    // A losing claim still mints nothing, even after an earlier win.
+    let losing = to_vec32(&env, &[0u32; boss_rules::MAX_TICKS]);
+    assert_invalid(client.try_claim(&player, &quest_id, &losing));
     assert!(matches!(
-        client.try_claim(&player, &quest_id, &moves),
-        Err(Ok(RegistryError::AlreadyClaimed))
-    ));
-    // Nothing new was minted.
-    assert!(matches!(
-        client.try_get_item(&2u32),
+        client.try_get_item(&3u32),
         Err(Ok(RegistryError::ItemNotFound))
     ));
 
     // A different wallet can win its own item on the same quest.
     let other_seed = boss_rules::compute_seed(&env, &other, quest_id);
     let other_moves = to_vec32(&env, &boss_winning_moves(&other_seed));
-    let second = client.claim(&other, &quest_id, &other_moves);
-    assert_eq!(second, 2);
+    let third = client.claim(&other, &quest_id, &other_moves);
+    assert_eq!(third, 3);
 
     // The same wallet can claim on a different quest.
     let (quest2, _rules2) = register_puzzle_quest(&env, &client, &creator);
@@ -328,8 +335,8 @@ fn second_claim_by_same_wallet_fails_but_other_wallets_can_claim() {
             puzzle_moves.push(i);
         }
     }
-    let third = client.claim(&player, &quest2, &to_vec32(&env, &puzzle_moves));
-    assert_eq!(third, 3);
+    let fourth = client.claim(&player, &quest2, &to_vec32(&env, &puzzle_moves));
+    assert_eq!(fourth, 4);
 }
 
 #[test]

@@ -10,8 +10,9 @@ export interface Vec {
   y: number;
 }
 
-export type DestinationId = 'ember' | 'rune' | 'nova' | 'vault';
+export type DestinationId = 'ember' | 'rune' | 'nova' | 'vault' | 'aurora' | 'vespera';
 export type DestinationKind = 'planet' | 'station' | 'vault';
+export type DestinationStatus = 'open' | 'upcoming';
 
 export interface Destination {
   id: DestinationId;
@@ -20,7 +21,9 @@ export interface Destination {
   description: string;
   /** Short hint shown in the destination guide bar on the Explore screen. */
   hint: string;
-  route: string;
+  /** Page opened when the ship enters, or null when the world is not open yet. */
+  route: string | null;
+  status: DestinationStatus;
   kind: DestinationKind;
   position: Vec;
   /** Visual radius of the world body, in world units. */
@@ -74,6 +77,7 @@ export const DESTINATIONS: readonly Destination[] = [
       'A burning world where the Realm Warden waits. Dodge its shots and break its hull to win.',
     hint: 'To fight the boss, go to Ember Prime.',
     route: '/boss',
+    status: 'open',
     kind: 'planet',
     position: { x: 820, y: 700 },
     radius: 92,
@@ -89,6 +93,7 @@ export const DESTINATIONS: readonly Destination[] = [
       'An icy puzzle world. Pick the runes that add up to the target sum and claim your item.',
     hint: 'To solve the puzzle, go to Rune-7.',
     route: '/puzzle',
+    status: 'open',
     kind: 'planet',
     position: { x: 3380, y: 680 },
     radius: 86,
@@ -104,6 +109,7 @@ export const DESTINATIONS: readonly Destination[] = [
       'A busy orbital station. Buy and sell relic items with testnet XLM on the marketplace.',
     hint: 'To buy or sell items, go to Nova Station.',
     route: '/market',
+    status: 'open',
     kind: 'station',
     position: { x: 3320, y: 2180 },
     radius: 88,
@@ -119,12 +125,43 @@ export const DESTINATIONS: readonly Destination[] = [
       'A golden vault world. Open your collection of items earned by wins and bought on the market.',
     hint: 'To see your items, go to Celestial Vault.',
     route: '/collection',
+    status: 'open',
     kind: 'vault',
     position: { x: 840, y: 2180 },
     radius: 90,
     interactRadius: 270,
     color: '#fbbf24',
     rgb: '251, 191, 36',
+  },
+  {
+    id: 'aurora',
+    name: 'Aurora-9',
+    tag: 'New World',
+    description: 'This planet is under preparation. It will be available soon.',
+    hint: 'Aurora-9 is under preparation and will be available soon.',
+    route: null,
+    status: 'upcoming',
+    kind: 'planet',
+    position: { x: 2100, y: 430 },
+    radius: 84,
+    interactRadius: 270,
+    color: '#34d399',
+    rgb: '52, 211, 153',
+  },
+  {
+    id: 'vespera',
+    name: 'Vespera',
+    tag: 'New World',
+    description: 'This planet is under preparation. It will be available soon.',
+    hint: 'Vespera is under preparation and will be available soon.',
+    route: null,
+    status: 'upcoming',
+    kind: 'planet',
+    position: { x: 2100, y: 2380 },
+    radius: 90,
+    interactRadius: 270,
+    color: '#f472b6',
+    rgb: '244, 114, 182',
   },
 ];
 
