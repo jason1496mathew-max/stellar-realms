@@ -42,7 +42,8 @@ everyone else.
   keys or the touch pad. Fly near a station to discover it, then press Enter to
   open its route. Progress here is local demo state only.
 - **Collection** (`/collection`): items the account earned or bought.
-- **Market** (`/market`): list, cancel, buy and transfer items for XLM.
+- **Market** (`/market`): browse the items for sale and buy one, or list, cancel
+  and transfer your own items for XLM.
 - **Item** (`/item/:id`): public page, no wallet needed. Shows the rules
   contract, earner, owner, history, explorer links and a replay of the moves.
 

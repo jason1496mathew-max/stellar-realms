@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stroopsToXlm, xlmToStroops } from './registry.ts';
+import { listedItems, stroopsToXlm, xlmToStroops, type ListingView } from './registry.ts';
 
 describe('market price conversion', () => {
   it('converts XLM to stroops', () => {
@@ -28,5 +28,31 @@ describe('market price conversion', () => {
     expect(() => xlmToStroops('-3')).toThrow();
     expect(() => xlmToStroops('1.12345678')).toThrow();
     expect(() => xlmToStroops('abc')).toThrow();
+  });
+});
+
+describe('market listings', () => {
+  const seller = 'GSELLER';
+  const other = 'GOTHER';
+  const items = [
+    { id: 1, owner: seller },
+    { id: 2, owner: other },
+    { id: 3, owner: seller },
+  ];
+  const listing = (who: string, price: bigint): ListingView => ({ seller: who, price });
+
+  it('shows only items that are for sale, newest first', () => {
+    const rows = listedItems(items, {
+      1: listing(seller, 50_000_000n),
+      2: null,
+      3: listing(seller, 20_000_000n),
+    });
+    expect(rows.map((row) => row.item.id)).toEqual([3, 1]);
+    expect(rows[0].listing.price).toBe(20_000_000n);
+  });
+
+  it('drops a listing whose seller is no longer the owner', () => {
+    const rows = listedItems(items, { 1: listing(other, 10_000_000n) });
+    expect(rows).toEqual([]);
   });
 });

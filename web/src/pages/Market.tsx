@@ -8,6 +8,7 @@ import {
   cancelListing,
   getItem,
   getListing,
+  getListings,
   getQuest,
   listItem,
   stroopsToXlm,
@@ -16,6 +17,7 @@ import {
   type ClaimStatus,
   type ItemView,
   type ListingView,
+  type MarketItemView,
   type QuestView,
 } from '../stellar/registry.ts';
 import { useSession } from '../stellar/session.tsx';
@@ -55,6 +57,22 @@ export function MarketPage() {
   const [status, setStatus] = useState<ClaimStatus | null>(null);
   const busy = status !== null && status !== 'confirmed';
 
+  const [marketItems, setMarketItems] = useState<MarketItemView[] | null>(null);
+  const [marketLoading, setMarketLoading] = useState(false);
+  const [marketError, setMarketError] = useState<string | null>(null);
+
+  const loadMarket = useCallback(async () => {
+    setMarketLoading(true);
+    setMarketError(null);
+    try {
+      setMarketItems(await getListings());
+    } catch (e) {
+      setMarketError(e instanceof Error ? e.message : 'Could not load the items for sale.');
+    } finally {
+      setMarketLoading(false);
+    }
+  }, []);
+
   const load = useCallback(async (id: number) => {
     setLoading(true);
     setError(null);
@@ -81,6 +99,10 @@ export function MarketPage() {
     if (itemId !== null && contractsReady()) void load(itemId);
   }, [itemId, load]);
 
+  useEffect(() => {
+    if (contractsReady()) void loadMarket();
+  }, [loadMarket]);
+
   function handleLoad(event: FormEvent): void {
     event.preventDefault();
     const id = Number(itemInput);
@@ -100,6 +122,28 @@ export function MarketPage() {
       const hash = await action(setStatus);
       setNotice({ kind: 'ok', text: done, hash });
       await load(itemId);
+      await loadMarket();
+      void refreshBalance();
+    } catch (e) {
+      setNotice({ kind: 'error', text: e instanceof Error ? e.message : 'The transaction failed.' });
+    } finally {
+      setStatus(null);
+    }
+  }
+
+  async function handleMarketBuy(entry: MarketItemView): Promise<void> {
+    if (!address) return;
+    setNotice(null);
+    setStatus('preparing');
+    try {
+      const hash = await buyItem(address, entry.item.id, entry.listing.price, sign, setStatus);
+      setNotice({
+        kind: 'ok',
+        text: `You bought item #${entry.item.id} for ${stroopsToXlm(entry.listing.price)} XLM.`,
+        hash,
+      });
+      await loadMarket();
+      if (itemId === entry.item.id) await load(itemId);
       void refreshBalance();
     } catch (e) {
       setNotice({ kind: 'error', text: e instanceof Error ? e.message : 'The transaction failed.' });
@@ -175,6 +219,102 @@ export function MarketPage() {
         <h1 className="text-2xl font-bold">Market</h1>
         <span className="text-sm text-slate-400">Prices are in testnet XLM</span>
       </div>
+
+      <div className="card space-y-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-lg font-semibold">Items for sale</h2>
+          <button
+            type="button"
+            className="text-sm text-indigo-300 hover:underline disabled:opacity-50"
+            disabled={marketLoading || busy}
+            onClick={() => void loadMarket()}
+          >
+            {marketLoading ? 'Loading...' : 'Refresh'}
+          </button>
+        </div>
+
+        {marketError && <p className="text-sm text-rose-200">{marketError}</p>}
+
+        {marketItems === null && !marketError && (
+          <p className="text-sm text-slate-300">Loading the items for sale...</p>
+        )}
+
+        {marketItems !== null && marketItems.length === 0 && !marketLoading && (
+          <p className="text-sm text-slate-400">
+            No items are for sale now. Load your item below and list it, or come back later.
+          </p>
+        )}
+
+        {marketItems !== null && marketItems.length > 0 && (
+          <ul className="space-y-2">
+            {marketItems.map((entry) => {
+              const mine = address !== null && entry.item.owner === address;
+              return (
+                <li
+                  key={entry.item.id}
+                  className="flex flex-col gap-2 rounded-xl border border-slate-800 p-3 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="space-y-1">
+                    <Link
+                      to={`/item/${entry.item.id}`}
+                      className="font-semibold text-indigo-300 hover:underline"
+                    >
+                      Item #{entry.item.id}
+                    </Link>
+                    <p className="text-sm text-slate-300">
+                      {stroopsToXlm(entry.listing.price)} XLM · seller{' '}
+                      {shortAddress(entry.listing.seller)}
+                      {mine && <span className="ml-2 text-xs text-emerald-300">that is you</span>}
+                    </p>
+                  </div>
+                  {mine ? (
+                    <span className="text-sm text-slate-400">This is your listing.</span>
+                  ) : address ? (
+                    <button
+                      type="button"
+                      className="btn-primary sm:w-auto"
+                      disabled={busy}
+                      onClick={() => void handleMarketBuy(entry)}
+                    >
+                      {busy ? 'Working...' : `Buy for ${stroopsToXlm(entry.listing.price)} XLM`}
+                    </button>
+                  ) : (
+                    <span className="text-sm text-slate-400">Connect a wallet to buy.</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      {status && (
+        <p className="text-sm text-slate-300" role="status">
+          {STATUS_TEXT[status]}
+        </p>
+      )}
+
+      {notice && (
+        <div
+          className={`card space-y-2 ${
+            notice.kind === 'ok'
+              ? 'border-emerald-800 bg-emerald-950/30 text-emerald-200'
+              : 'border-rose-800 bg-rose-950/40 text-rose-200'
+          }`}
+        >
+          <p className="text-sm">{notice.text}</p>
+          {notice.hash && (
+            <a
+              className="text-sm text-indigo-300 hover:underline"
+              href={explorerTxUrl(notice.hash)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              See the transaction →
+            </a>
+          )}
+        </div>
+      )}
 
       <form className="card flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={handleLoad}>
         <label className="flex-1">
@@ -321,33 +461,6 @@ export function MarketPage() {
             </div>
           )}
 
-          {status && (
-            <p className="text-sm text-slate-300" role="status">
-              {STATUS_TEXT[status]}
-            </p>
-          )}
-
-          {notice && (
-            <div
-              className={`card space-y-2 ${
-                notice.kind === 'ok'
-                  ? 'border-emerald-800 bg-emerald-950/30 text-emerald-200'
-                  : 'border-rose-800 bg-rose-950/40 text-rose-200'
-              }`}
-            >
-              <p className="text-sm">{notice.text}</p>
-              {notice.hash && (
-                <a
-                  className="text-sm text-indigo-300 hover:underline"
-                  href={explorerTxUrl(notice.hash)}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  See the transaction →
-                </a>
-              )}
-            </div>
-          )}
         </>
       )}
     </div>

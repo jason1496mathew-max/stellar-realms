@@ -51,6 +51,11 @@ export interface ListingView {
   price: bigint;
 }
 
+export interface MarketItemView {
+  item: ItemView;
+  listing: ListingView;
+}
+
 export interface TxResult {
   hash: string;
   value: unknown;
@@ -202,6 +207,47 @@ export async function getListing(itemId: number): Promise<ListingView | null> {
     if (/not for sale/i.test(message)) return null;
     throw e;
   }
+}
+
+/**
+ * Keeps the items that have a valid listing: the seller must still own the
+ * item (a transfer cancels the listing on the contract). Newest first.
+ */
+export function listedItems<T extends { id: number; owner: string }>(
+  items: T[],
+  listings: Record<number, ListingView | null>,
+): Array<{ item: T; listing: ListingView }> {
+  return items
+    .flatMap((item) => {
+      const listing = listings[item.id];
+      if (!listing || listing.seller !== item.owner) return [];
+      return [{ item, listing }];
+    })
+    .sort((a, b) => b.item.id - a.item.id);
+}
+
+/** Reads every item and returns the ones that are for sale. */
+export async function getListings(): Promise<MarketItemView[]> {
+  const count = await getItemCount();
+  const found: MarketItemView[] = [];
+  for (let start = 1; start <= count; start += 10) {
+    const ids: number[] = [];
+    for (let id = start; id <= count && id < start + 10; id++) ids.push(id);
+    const rows = await Promise.all(
+      ids.map(async (id) => {
+        const [item, listing] = await Promise.all([getItem(id), getListing(id)]);
+        return { item, listing };
+      }),
+    );
+    const listings: Record<number, ListingView | null> = {};
+    const items: ItemView[] = [];
+    for (const row of rows) {
+      listings[row.item.id] = row.listing;
+      items.push(row.item);
+    }
+    found.push(...listedItems(items, listings));
+  }
+  return found.sort((a, b) => b.item.id - a.item.id);
 }
 
 /** Waits until the network reports the transaction as final. */
