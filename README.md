@@ -137,16 +137,16 @@ Local deploy:
 ## Deployed contracts (testnet)
 
 <!-- CONTRACT_IDS_START -->
-Network: testnet · deployed 2026-12-27T16:31:06Z
+Network: testnet · deployed 2026-12-29T07:30:43Z
 
 | Contract | ID |
 |---|---|
-| Registry | [CA2BNL...XW46](https://stellar.expert/explorer/testnet/contract/CA2BNLOPNCHG4NFBUYQG4SQJCKK26YXOWBGZAOC6UJDUUOUULX4SXW46) |
-| Boss rules | [CDR4MT...HKCJ](https://stellar.expert/explorer/testnet/contract/CDR4MTDN6W2EZOKLGMCBRZHDKS7Q4XZNWMU2FFZWMPCZWK5WK3ZYHKCJ) |
-| Puzzle rules | [CAAOZA...RRA5](https://stellar.expert/explorer/testnet/contract/CAAOZAQ4DGSI6XWJYYBLP7MV4SGDMOMRVJEHDB6HOBVXTEAORIMORRA5) |
+| Registry | [CCZFUA...HDUF](https://stellar.expert/explorer/testnet/contract/CCZFUANOZRZZ6MWYGBDRCCHIG4TKI332YVYCZKFMF5BQHEGYQHSSHDUF) |
+| Boss rules | [CCWFL4...5NYU](https://stellar.expert/explorer/testnet/contract/CCWFL4HMHSS5BKKFJQMDD56NMZAM6RALJFNPBS7D2PPVJU2ARAA45NYU) |
+| Puzzle rules | [CDLHMO...FESL](https://stellar.expert/explorer/testnet/contract/CDLHMO6QGREZRKJ7OYHFMSXCY6UEB4S7Y6QAGRA5FBR26OHJ34K7FESL) |
 | Native XLM token (pay token) | [CDLZFC...CYSC](https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC) |
 
-Boss quest id: 1 · Puzzle quest id: 2 · Admin: GCTHENSPJQGMZJKBFVFGO2DAQI6Z7MJJSER24PVDD4GK44YTXXTBL423
+Boss quest id: 1 · Puzzle quest id: 2 · Admin: GC5ARGMT52ZOZJPTRU5BXUP6AXIYQ2YNCWJSOQYKFHW3ZHY7RHLX4VYB
 <!-- CONTRACT_IDS_END -->
 
 ## Proof on testnet
