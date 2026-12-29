@@ -1,3 +1,3 @@
-when i open the game i want a page to display with a play button in the exact middle of the screen ![alt text](intial.jpg) use this image aas the backdrop for this screen after entering in using play that page is no  longer needed. 
-![alt text](<works _ hermippe.market background.jpgjpg>)![alt text](<game over.jpg>)![alt text](<download (1).jpg>)![alt text](download.jpg)![alt text](bossbattle.jpg)
-using the list of images ive uploaded create a design for the game ( black and white space themed rpg styled game)
+if i complete a mission i get a reward. allow me to get the same reward multiple times by letting my complete the same missions multiple times. 
+similarly apart from the 2 planets add two more planets and when i fly my ship near those planets display planet "under preparation" will be available soon
+and in the galaxy explorer page , it shows testnet demo account no real value , what is that??
