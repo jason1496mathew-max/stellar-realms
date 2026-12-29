@@ -1,98 +1,62 @@
 @import 'tailwindcss';
 
 /*
- * Stellar Realms: black-and-white pixel space RPG theme.
- * Every colour family used by the pages is mapped to grays here, so the whole
- * site reads in one ink colour: black, white and paper gray.
+ * Stellar Realms: paper-and-ink pixel space RPG theme.
+ * Paper (#eeede7), ink (#151513) and night (#111110) are the whole palette.
  */
-:root {
-  color-scheme: dark;
-
-  --color-slate-50: #fbfbf9;
-  --color-slate-100: #f1f1ee;
-  --color-slate-200: #e2e2de;
-  --color-slate-300: #c6c6c1;
-  --color-slate-400: #a0a09b;
-  --color-slate-500: #7c7c77;
-  --color-slate-600: #5c5c58;
-  --color-slate-700: #3e3e3a;
-  --color-slate-800: #262623;
-  --color-slate-900: #151513;
-  --color-slate-950: #090908;
-
-  --color-cyan-50: #fafaf8;
-  --color-cyan-100: #f0f0ed;
-  --color-cyan-200: #dededa;
-  --color-cyan-300: #c2c2bd;
-  --color-cyan-400: #9e9e99;
-  --color-cyan-500: #7a7a75;
-  --color-cyan-900: #161614;
-
-  --color-sky-100: #f0f0ed;
-  --color-sky-400: #9e9e99;
-  --color-sky-500: #7a7a75;
-
-  --color-indigo-200: #dededa;
-  --color-indigo-300: #c2c2bd;
-  --color-indigo-400: #9e9e99;
-  --color-indigo-500: #7a7a75;
-  --color-indigo-800: #2c2c29;
-  --color-indigo-950: #101010;
-
-  --color-violet-200: #dededa;
-  --color-violet-300: #c2c2bd;
-  --color-violet-400: #9e9e99;
-
-  --color-fuchsia-50: #fafaf8;
-  --color-fuchsia-100: #f0f0ed;
-  --color-fuchsia-300: #c2c2bd;
-  --color-fuchsia-400: #9e9e99;
-  --color-fuchsia-500: #7a7a75;
-  --color-fuchsia-900: #161614;
-
-  --color-rose-100: #f8f8f6;
-  --color-rose-200: #e8e8e4;
-  --color-rose-300: #ccccca;
-  --color-rose-400: #a6a6a2;
-  --color-rose-500: #82827e;
-  --color-rose-700: #444440;
-  --color-rose-800: #2c2c29;
-  --color-rose-950: #111110;
-
-  --color-amber-50: #fafaf8;
-  --color-amber-100: #f0f0ed;
-  --color-amber-200: #dededa;
-  --color-amber-300: #c2c2bd;
-  --color-amber-400: #9e9e99;
-  --color-amber-500: #7a7a75;
-  --color-amber-800: #2c2c29;
-  --color-amber-900: #161614;
-  --color-amber-950: #101010;
-
-  --color-emerald-100: #f0f0ed;
-  --color-emerald-200: #dededa;
-  --color-emerald-300: #c2c2bd;
-  --color-emerald-400: #9e9e99;
-  --color-emerald-500: #7a7a75;
-  --color-emerald-800: #2c2c29;
-  --color-emerald-950: #101010;
+@theme {
+  --font-pixel: 'Pixelify Sans', 'Courier New', monospace;
+  --font-mono: 'Space Mono', 'Courier New', monospace;
+  --color-paper: #eeede7;
+  --color-ink: #151513;
+  --color-night: #111110;
+  --color-ash: #a5a59d;
+  --color-smoke: #777771;
+  --color-haze: #d4d3ca;
 }
 
 @layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   body {
-    @apply bg-black text-slate-100 antialiased;
-    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-    background-size: 30px 30px;
+    @apply bg-paper font-mono text-ink antialiased;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M0 0h1v1H0z' fill='%23151513' opacity='.09'/%3E%3C/svg%3E");
   }
 
   h1,
   h2,
   h3 {
-    font-family: 'Press Start 2P', ui-monospace, monospace;
-    font-weight: 400;
-    line-height: 1.4;
-    letter-spacing: 0.01em;
+    font-family: var(--font-pixel);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
@@ -100,33 +64,38 @@
   .btn-primary,
   .btn-secondary,
   .btn-danger {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-none border-2 px-5 py-3 text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
-    font-family: 'Press Start 2P', ui-monospace, monospace;
-    font-size: 0.7rem;
-    line-height: 1.6;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 border-2 border-ink px-4 py-2 text-base font-bold uppercase tracking-wide transition-colors disabled:cursor-not-allowed disabled:opacity-55;
+    font-family: var(--font-pixel);
   }
 
   .btn-primary {
-    @apply border-white bg-white text-black hover:border-slate-300 hover:bg-slate-300;
+    @apply bg-ink text-paper enabled:hover:bg-paper enabled:hover:text-ink;
   }
 
   .btn-secondary {
-    @apply border-white/70 bg-black text-white hover:border-white hover:bg-white hover:text-black;
+    @apply bg-paper text-ink enabled:hover:bg-ink enabled:hover:text-paper;
   }
 
   .btn-danger {
-    @apply border-dashed border-white/70 bg-black text-white hover:border-white hover:bg-white hover:text-black;
+    @apply border-dashed bg-paper text-ink enabled:hover:bg-ink enabled:hover:text-paper;
+  }
+
+  .panel,
+  .card {
+    @apply border-2 border-ink bg-paper;
+    box-shadow: 4px 4px 0 #151513;
   }
 
   .card {
-    @apply rounded-none border-2 border-white/25 bg-black/85 p-5;
-    box-shadow: 6px 6px 0 rgba(255, 255, 255, 0.07);
+    @apply p-5;
   }
 
   .label {
-    @apply text-xs font-medium uppercase tracking-[0.2em] text-slate-400;
+    @apply text-xs font-bold uppercase tracking-[0.12em];
+  }
+
+  .field {
+    @apply min-h-11 w-full border-2 border-ink bg-paper px-3 py-2 font-mono text-base text-ink;
   }
 }
 
@@ -140,14 +109,14 @@
   z-index: -10;
   background-size: cover;
   background-position: center;
-  opacity: 0.24;
+  opacity: 0.16;
   filter: grayscale(1) contrast(1.1);
   pointer-events: none;
 }
 
 .rpg-frame {
-  border: 2px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 6px 6px 0 rgba(255, 255, 255, 0.12);
+  border: 2px solid #151513;
+  box-shadow: 4px 4px 0 #151513;
   image-rendering: pixelated;
   filter: grayscale(1) contrast(1.05);
 }
@@ -155,9 +124,9 @@
 /* Start screen: the tunnel art fills the viewport, the Play button sits in
    the exact middle of the screen. */
 .start-screen {
-  background-color: #000;
+  background-color: #111110;
   background-image:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5)),
+    linear-gradient(180deg, rgba(17, 17, 16, 0.62), rgba(17, 17, 16, 0.32) 45%, rgba(17, 17, 16, 0.85)),
     url('/art/start.jpg');
   background-size: cover;
   background-position: center;
@@ -169,85 +138,65 @@
   justify-content: center;
   gap: 0.75rem;
   min-width: 12rem;
-  padding: 1.1rem 2.2rem;
-  border: 3px solid #ffffff;
-  background: #ffffff;
-  color: #000000;
-  font-family: 'Press Start 2P', ui-monospace, monospace;
-  font-size: 1.15rem;
+  min-height: 3.5rem;
+  padding: 1rem 2.2rem;
+  border: 2px solid #eeede7;
+  background: #eeede7;
+  color: #151513;
+  font-family: var(--font-pixel);
+  font-weight: 700;
+  font-size: 1.8rem;
+  line-height: 1;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   cursor: pointer;
   box-shadow:
-    0 0 0 6px rgba(0, 0, 0, 0.75),
-    8px 8px 0 rgba(0, 0, 0, 0.85);
+    5px 5px 0 #eeede7,
+    9px 9px 0 #111110;
   transition:
-    transform 0.12s ease,
     background-color 0.12s ease,
-    color 0.12s ease;
+    color 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
 .start-play:hover,
 .start-play:focus-visible {
-  background: #000000;
-  color: #ffffff;
+  background: #151513;
+  color: #eeede7;
   outline: none;
 }
 
 .start-play:active {
   box-shadow:
-    0 0 0 6px rgba(0, 0, 0, 0.75),
-    4px 4px 0 rgba(0, 0, 0, 0.85);
+    3px 3px 0 #eeede7,
+    5px 5px 0 #111110;
 }
 
 /* --------------------------------------------------------------------------
-   Galaxy hub: HUD panels, starfield, planets and motion
+   Hub: HUD panels, starfield, planets and motion
    -------------------------------------------------------------------------- */
 
 .hud-panel {
   position: relative;
   border-radius: 0;
-  border: 2px solid rgba(255, 255, 255, 0.45);
-  background: rgba(0, 0, 0, 0.82);
-  box-shadow: 6px 6px 0 rgba(255, 255, 255, 0.1);
-}
-
-.hud-panel::before,
-.hud-panel::after {
-  content: '';
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-color: #ffffff;
-  pointer-events: none;
-}
-
-.hud-panel::before {
-  top: -2px;
-  left: -2px;
-  border-top: 2px solid;
-  border-left: 2px solid;
-}
-
-.hud-panel::after {
-  right: -2px;
-  bottom: -2px;
-  border-right: 2px solid;
-  border-bottom: 2px solid;
+  border: 2px solid #151513;
+  background: #eeede7;
+  color: #151513;
+  box-shadow: 4px 4px 0 #151513;
 }
 
 .hud-scanlines {
   background-image: repeating-linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.035) 0,
-    rgba(255, 255, 255, 0.035) 1px,
+    rgba(21, 21, 19, 0.035) 0,
+    rgba(21, 21, 19, 0.035) 1px,
     transparent 1px,
     transparent 4px
   );
 }
 
 .text-glow {
-  text-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+  text-shadow: none;
 }
 
 .star-layer {
@@ -258,21 +207,21 @@
 
 .star-layer-far {
   background-image:
-    radial-gradient(1px 1px at 20px 30px, rgba(255, 255, 255, 0.85), transparent),
-    radial-gradient(1px 1px at 90px 110px, rgba(255, 255, 255, 0.7), transparent),
-    radial-gradient(1px 1px at 150px 60px, rgba(255, 255, 255, 0.55), transparent),
-    radial-gradient(1px 1px at 60px 170px, rgba(255, 255, 255, 0.65), transparent),
-    radial-gradient(1px 1px at 190px 190px, rgba(255, 255, 255, 0.45), transparent);
+    radial-gradient(1px 1px at 20px 30px, rgba(238, 237, 231, 0.8), transparent),
+    radial-gradient(1px 1px at 90px 110px, rgba(238, 237, 231, 0.65), transparent),
+    radial-gradient(1px 1px at 150px 60px, rgba(238, 237, 231, 0.5), transparent),
+    radial-gradient(1px 1px at 60px 170px, rgba(238, 237, 231, 0.6), transparent),
+    radial-gradient(1px 1px at 190px 190px, rgba(238, 237, 231, 0.4), transparent);
   background-size: 220px 220px;
   opacity: 0.55;
 }
 
 .star-layer-near {
   background-image:
-    radial-gradient(1.5px 1.5px at 40px 80px, rgba(255, 255, 255, 0.95), transparent),
-    radial-gradient(1.5px 1.5px at 180px 40px, rgba(255, 255, 255, 0.85), transparent),
-    radial-gradient(2px 2px at 130px 160px, rgba(255, 255, 255, 0.75), transparent),
-    radial-gradient(1.5px 1.5px at 240px 120px, rgba(255, 255, 255, 0.8), transparent);
+    radial-gradient(1.5px 1.5px at 40px 80px, rgba(238, 237, 231, 0.9), transparent),
+    radial-gradient(1.5px 1.5px at 180px 40px, rgba(238, 237, 231, 0.8), transparent),
+    radial-gradient(2px 2px at 130px 160px, rgba(238, 237, 231, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 240px 120px, rgba(238, 237, 231, 0.75), transparent);
   background-size: 300px 300px;
   opacity: 0.5;
 }
@@ -280,43 +229,40 @@
 .planet-orb {
   position: relative;
   border-radius: 9999px;
-  border: 2px solid #ffffff;
+  border: 2px solid #eeede7;
+  background-color: #151513;
+  background-image: radial-gradient(#eeede7 1.2px, transparent 1.4px);
+  background-size: 4px 4px;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
   transition:
     transform 0.35s ease,
     filter 0.35s ease;
-  box-shadow: 0 0 24px rgba(255, 255, 255, 0.25);
   overflow: hidden;
 }
 
-.planet-orb::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.6), transparent 46%);
-  pointer-events: none;
-}
-
 .planet-boss {
-  background: radial-gradient(circle at 32% 28%, #f5f5f5, #9a9a9a 38%, #2c2c2c 72%, #050505);
+  background-color: #151513;
+  background-image: radial-gradient(#eeede7 1.2px, transparent 1.4px);
+  background-size: 4px 4px;
 }
 
 .planet-puzzle {
-  background:
-    repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.55) 0 3px, transparent 3px 7px),
-    radial-gradient(circle at 32% 28%, #ffffff, #c8c8c8 40%, #4a4a4a 76%, #0a0a0a);
+  background-color: #2b2b28;
+  background-image: repeating-linear-gradient(45deg, #eeede7 0 1px, transparent 1px 5px);
 }
 
 .planet-vault {
-  background:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.5) 0 2px, transparent 2px 6px),
-    radial-gradient(circle at 32% 28%, #f0f0f0, #8a8a8a 45%, #151515 82%);
+  background-color: #151513;
+  background-image: repeating-linear-gradient(0deg, #777771 0 1px, transparent 1px 4px);
 }
 
 .planet-market {
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.25) 0 2px, transparent 2px 8px),
-    radial-gradient(circle at 60% 35%, #e8e8e8, #6e6e6e 46%, #050505 82%);
+  background-color: #3a3a36;
+  background-image:
+    radial-gradient(#eeede7 1px, transparent 1.2px),
+    radial-gradient(#777771 1px, transparent 1.2px);
+  background-size: 5px 5px, 5px 5px;
+  background-position: 0 0, 2px 2px;
 }
 
 .planet-ring {
@@ -325,7 +271,7 @@
   right: -18%;
   left: -18%;
   height: 26%;
-  border: 2px solid rgba(255, 255, 255, 0.65);
+  border: 2px solid rgba(238, 237, 231, 0.65);
   border-radius: 9999px;
   pointer-events: none;
   transform: rotate(-18deg);
@@ -338,10 +284,9 @@
 }
 
 .star-core {
-  background: radial-gradient(circle at 40% 38%, #ffffff, #e0e0e0 30%, #8a8a8a 60%, #1a1a1a 86%);
-  box-shadow:
-    0 0 24px rgba(255, 255, 255, 0.7),
-    0 0 70px rgba(255, 255, 255, 0.28);
+  border: 2px solid #eeede7;
+  background: radial-gradient(circle at 40% 38%, #eeede7, #a5a59d 45%, #151513 82%);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
 }
 
 @keyframes twinkle {
@@ -409,7 +354,7 @@
 
 .explore-stage {
   isolation: isolate;
-  background: #040404;
+  background: #111110;
 }
 
 .explore-vignette {
@@ -419,8 +364,8 @@
 .explore-scanlines {
   background-image: repeating-linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.028) 0,
-    rgba(255, 255, 255, 0.028) 1px,
+    rgba(238, 237, 231, 0.025) 0,
+    rgba(238, 237, 231, 0.025) 1px,
     transparent 1px,
     transparent 4px
   );

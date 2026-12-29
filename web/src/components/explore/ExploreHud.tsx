@@ -37,7 +37,7 @@ interface ExploreHudProps {
 
 function Key({ children }: { children: ReactNode }) {
   return (
-    <kbd className="rounded border border-white/15 bg-white/5 px-1 py-0.5 font-mono text-[10px] text-cyan-100">
+    <kbd className="border border-ink px-1 py-0.5 font-mono text-[10px] font-bold">
       {children}
     </kbd>
   );
@@ -58,22 +58,20 @@ function SectorMinimap({
   return (
     <div className="hud-panel p-2" aria-label="Sector minimap">
       <div className="mb-1 flex items-center justify-between gap-1 px-0.5">
-        <span className="text-[9px] font-semibold tracking-[0.18em] text-cyan-300/80 uppercase">
-          Sector map
-        </span>
-        <span className="font-mono text-[9px] text-slate-400">{discovered.length}/4</span>
+        <span className="text-[9px] font-bold tracking-[0.16em] uppercase">Sector map</span>
+        <span className="font-mono text-[9px]">{discovered.length}/4</span>
       </div>
       <div
         role="img"
         aria-label={`Sector map. ${discovered.length} of ${DESTINATIONS.length} destinations discovered.`}
-        className="relative aspect-[3/2] w-full overflow-hidden rounded-md border border-cyan-300/15 bg-[#030714]"
+        className="relative aspect-[3/2] w-full overflow-hidden border-2 border-ink bg-night"
       >
         <div
           aria-hidden
           className="absolute inset-0 opacity-40"
           style={{
             backgroundImage:
-              'linear-gradient(rgba(56,189,248,0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,0.16) 1px, transparent 1px)',
+              'linear-gradient(rgba(238,237,231,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(238,237,231,0.14) 1px, transparent 1px)',
             backgroundSize: '16.666% 16.666%',
           }}
         />
@@ -85,7 +83,7 @@ function SectorMinimap({
               key={destination.id}
               aria-hidden
               className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border ${
-                isTarget ? 'h-3 w-3 border-white/80' : 'h-2 w-2 border-white/20'
+                isTarget ? 'h-3 w-3 border-paper' : 'h-2 w-2 border-paper/30'
               }`}
               style={{
                 left: `${(destination.position.x / WORLD.width) * 100}%`,
@@ -99,7 +97,7 @@ function SectorMinimap({
         })}
         <span
           aria-hidden
-          className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_8px_rgba(103,232,249,0.95)] transition-[left,top] duration-100 ease-linear"
+          className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-paper shadow-[0_0_8px_rgba(238,237,231,0.95)] transition-[left,top] duration-100 ease-linear"
           style={{ left: shipLeft, top: shipTop }}
         />
       </div>
@@ -110,7 +108,7 @@ function SectorMinimap({
 function DestinationGuide() {
   return (
     <section className="hud-panel p-2" aria-label="Destination guide">
-      <p className="mb-1.5 px-0.5 text-[9px] font-semibold tracking-[0.18em] text-cyan-300/80 uppercase">
+      <p className="mb-1.5 px-0.5 text-[9px] font-bold tracking-[0.16em] uppercase">
         Destination guide
       </p>
       <ul className="flex flex-col gap-1.5">
@@ -118,15 +116,13 @@ function DestinationGuide() {
           <li key={destination.id} className="flex items-start gap-1.5">
             <span
               aria-hidden
-              className="mt-0.5 h-2 w-2 shrink-0 rounded-full"
+              className="mt-1 size-2 shrink-0 rounded-full border border-ink"
               style={{
                 backgroundColor: destination.color,
                 boxShadow: `0 0 6px rgba(${destination.rgb}, 0.7)`,
               }}
             />
-            <p className="text-[9px] leading-snug text-slate-300 sm:text-[10px]">
-              {destination.hint}
-            </p>
+            <p className="text-[9px] leading-snug sm:text-[10px]">{destination.hint}</p>
           </li>
         ))}
       </ul>
@@ -152,26 +148,26 @@ function ObjectivePanel({
 
   return (
     <section
-      className="hud-panel hud-scanlines pointer-events-auto min-w-0 flex-1 p-2.5 sm:max-w-[360px] sm:p-4"
+      className="hud-panel hud-scanlines pointer-events-auto min-w-0 flex-1 p-3 sm:max-w-[360px] sm:p-4"
       aria-labelledby="explore-title"
     >
-      <p className="text-[9px] font-semibold tracking-[0.26em] text-cyan-300/80 uppercase">
+      <p className="text-[10px] font-bold tracking-[0.2em] uppercase">
         Exploration // Sector 7
       </p>
 
       <h1
         id="explore-title"
-        className="text-glow mt-0.5 text-base font-black tracking-tight text-white uppercase sm:text-xl"
+        className="mt-1 font-pixel text-2xl leading-none font-bold tracking-[-0.02em] uppercase sm:text-3xl"
       >
         Galaxy Explorer
       </h1>
 
       <div className="mt-2 flex items-baseline justify-between gap-2">
-        <p className="text-xs font-bold text-cyan-50 sm:text-sm">
+        <p className="text-xs font-bold uppercase sm:text-sm">
           {allFound ? 'Sector surveyed' : 'Objective: survey the sector'}
         </p>
         <span
-          className="font-mono text-[11px] font-bold text-cyan-200"
+          className="font-mono text-[11px] font-bold"
           aria-label={`${discovered.length} of ${DESTINATIONS.length} destinations discovered`}
         >
           {discovered.length}/{DESTINATIONS.length}
@@ -184,38 +180,36 @@ function ObjectivePanel({
           return (
             <span
               key={destination.id}
-              className="h-1.5 flex-1 rounded-full border"
+              className="h-2 flex-1 border border-ink"
               style={{
-                backgroundColor: visited ? destination.color : 'rgba(15, 23, 42, 0.85)',
-                borderColor: visited ? destination.color : `rgba(${destination.rgb}, 0.32)`,
-                boxShadow: visited ? `0 0 8px rgba(${destination.rgb}, 0.55)` : undefined,
+                backgroundColor: visited ? destination.color : '#d4d3ca',
               }}
             />
           );
         })}
       </div>
 
-      <p className="mt-1.5 text-[10px] leading-snug text-slate-400 sm:text-[11px]">
+      <p className="mt-1.5 text-[10px] leading-snug text-ink/75 sm:text-[11px]">
         {allFound
           ? 'All four beacons are scanned. Enter any destination to play.'
           : 'Fly near a beacon to scan it. Enter a discovered destination to play.'}
       </p>
 
-      <div className="mt-2 flex items-center gap-2 rounded-lg border border-cyan-300/15 bg-cyan-400/[0.06] px-2 py-1.5">
+      <div className="mt-2 flex items-center gap-2 border-2 border-ink bg-night px-2 py-1.5 text-paper">
         <span
           aria-hidden
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-cyan-300/30 bg-slate-950 text-sm font-bold text-cyan-200"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-paper/60 text-sm font-bold"
           style={{ transform: `rotate(${navDegrees.toFixed(1)}deg)` }}
         >
           ↑
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[9px] font-semibold tracking-[0.2em] text-cyan-300/75 uppercase">
+          <p className="text-[9px] font-bold tracking-[0.16em] text-paper/70 uppercase">
             Nav target
           </p>
-          <p className="truncate text-[11px] font-bold text-white sm:text-xs">
+          <p className="truncate text-[11px] font-bold sm:text-xs">
             {navTarget.destination.name}{' '}
-            <span className="font-mono font-medium text-slate-400">
+            <span className="font-mono font-normal text-haze">
               · {formatDistance(navTarget.distance)}
             </span>
           </p>
@@ -223,7 +217,7 @@ function ObjectivePanel({
       </div>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <p className="text-[9px] leading-snug text-slate-500">
+        <p className="text-[9px] leading-snug text-ink/70">
           Local demo progress on this device. Not on-chain. No XP or rewards.
           {reducedMotion ? ' Reduced motion is on; ambient effects are off.' : ''}
         </p>
@@ -231,7 +225,7 @@ function ObjectivePanel({
           <button
             type="button"
             onClick={onReset}
-            className="rounded-md border border-white/10 px-2 py-0.5 text-[10px] font-semibold text-slate-300 transition hover:border-rose-300/40 hover:text-rose-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            className="border border-ink px-2 py-0.5 text-[10px] font-bold uppercase transition-colors hover:bg-ink hover:text-paper"
           >
             Reset survey
           </button>
@@ -256,39 +250,27 @@ function DiscoveryCard({
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className="rounded-full border px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] uppercase"
-              style={{
-                borderColor: `rgba(${destination.rgb}, 0.45)`,
-                backgroundColor: `rgba(${destination.rgb}, 0.12)`,
-                color: destination.color,
-              }}
-            >
+            <span className="border border-ink px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em]">
               {destination.tag}
             </span>
-            <span className="text-[9px] font-semibold tracking-[0.16em] text-emerald-200 uppercase">
+            <span className="text-[10px] font-bold uppercase tracking-[0.12em]">
               ✦ Destination in range
             </span>
           </div>
-          <h2 className="mt-1 text-base font-black tracking-tight text-white uppercase sm:text-lg">
+          <h2 className="mt-1 font-pixel text-2xl leading-none font-bold uppercase">
             {destination.name}
           </h2>
-          <p className="mt-0.5 text-[11px] leading-snug text-slate-300 sm:text-xs">
-            {destination.description}
-          </p>
+          <p className="mt-1 text-[11px] leading-snug sm:text-xs">{destination.description}</p>
         </div>
         <div className="flex shrink-0 flex-col items-center gap-1 self-center">
           <button
             type="button"
             onClick={() => onEnter(destination)}
-            className="btn-primary min-h-11 bg-cyan-500 px-4 py-2 text-xs font-bold tracking-[0.12em] uppercase hover:bg-cyan-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200"
-            style={{ boxShadow: `0 0 22px rgba(${destination.rgb}, 0.35)` }}
+            className="btn-primary min-h-11 px-4 py-2"
           >
             Enter <span aria-hidden>→</span>
           </button>
-          <p className="hidden text-[9px] tracking-wider text-slate-500 uppercase sm:block">
-            or press E
-          </p>
+          <p className="hidden text-[9px] font-bold tracking-wider uppercase sm:block">or press E</p>
         </div>
       </div>
     </section>
@@ -315,19 +297,17 @@ function PauseOverlay({
       role="dialog"
       aria-modal="true"
       aria-labelledby="explore-paused-title"
-      className="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-[#02040d]/80 p-4 backdrop-blur-md"
+      className="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-night/85 p-4 backdrop-blur-sm"
     >
       <div className="hud-panel hud-scanlines w-full max-w-md p-5 text-center sm:p-6">
-        <p className="text-[10px] font-semibold tracking-[0.3em] text-cyan-300/80 uppercase">
-          Exploration paused
-        </p>
+        <p className="text-[10px] font-bold tracking-[0.24em] uppercase">Exploration paused</p>
         <h2
           id="explore-paused-title"
-          className="text-glow mt-1 text-2xl font-black tracking-tight text-white uppercase"
+          className="mt-1 font-pixel text-3xl leading-none font-bold uppercase"
         >
           Systems on standby
         </h2>
-        <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-slate-300">
+        <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed">
           The sector is frozen. Resume to keep flying. Survey progress is local demo data stored
           only in this browser.
         </p>
@@ -337,13 +317,13 @@ function PauseOverlay({
             ref={resumeRef}
             type="button"
             onClick={onResume}
-            className="btn-primary min-h-11 bg-cyan-500 px-5 py-2.5 text-sm hover:bg-cyan-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200"
+            className="btn-primary min-h-11 px-5 py-2.5"
           >
             Resume exploration
           </button>
         </div>
 
-        <div className="mt-4 grid gap-1.5 border-t border-white/10 pt-3 text-left text-[11px] text-slate-400 sm:grid-cols-2">
+        <div className="mt-4 grid gap-1.5 border-t-2 border-ink pt-3 text-left text-[11px] sm:grid-cols-2">
           <p>
             <Key>W A S D</Key> or <Key>Arrows</Key> move
           </p>
@@ -360,7 +340,7 @@ function PauseOverlay({
           <button
             type="button"
             onClick={onReset}
-            className="mt-3 rounded-md border border-white/10 px-3 py-1.5 text-[11px] font-semibold text-slate-300 transition hover:border-rose-300/40 hover:text-rose-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            className="mt-3 border border-ink px-3 py-1.5 text-[11px] font-bold uppercase transition-colors hover:bg-ink hover:text-paper"
           >
             Reset local survey progress
           </button>
@@ -408,12 +388,12 @@ export function ExploreHud({
               type="button"
               onClick={onPause}
               aria-label="Pause exploration"
-              className="hud-panel pointer-events-auto flex min-h-10 items-center justify-between gap-2 px-2.5 py-1.5 text-[10px] font-bold tracking-[0.16em] text-cyan-100 uppercase transition hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:px-3.5"
+              className="hud-panel pointer-events-auto flex min-h-10 items-center justify-between gap-2 px-2.5 py-1.5 text-[10px] font-bold tracking-[0.16em] uppercase transition-colors hover:bg-ink hover:text-paper sm:px-3.5"
             >
               <span className="flex items-center gap-1.5">
                 <span aria-hidden>❚❚</span> Pause
               </span>
-              <span className="hidden font-mono text-[9px] font-medium tracking-normal text-slate-400 normal-case sm:inline">
+              <span className="hidden font-mono text-[9px] font-normal tracking-normal normal-case sm:inline">
                 Esc
               </span>
             </button>
@@ -424,7 +404,9 @@ export function ExploreHud({
         </div>
 
         <div className="pointer-events-auto flex shrink-0 justify-end">
-          <AccountBar />
+          <div className="flex flex-wrap justify-end border-2 border-ink bg-paper px-2 py-1.5 shadow-[4px_4px_0_#151513]">
+            <AccountBar />
+          </div>
         </div>
 
         <div className="flex min-h-8 shrink-0 justify-center">
@@ -433,16 +415,12 @@ export function ExploreHud({
               key={toastKey}
               role="status"
               aria-live="polite"
-              className="explore-toast pointer-events-none flex max-w-full items-center gap-2 rounded-xl border bg-[#050b1c]/92 px-3 py-1.5 backdrop-blur"
-              style={{
-                borderColor: `rgba(${toast.rgb}, 0.5)`,
-                boxShadow: `0 0 26px rgba(${toast.rgb}, 0.25)`,
-              }}
+              className="explore-toast pointer-events-none flex max-w-full items-center gap-2 border-2 border-ink bg-paper px-3 py-1.5 text-ink shadow-[4px_4px_0_#151513]"
             >
               <span aria-hidden className="text-sm" style={{ color: toast.color }}>
                 ✦
               </span>
-              <p className="text-[10px] font-bold tracking-[0.12em] text-white uppercase sm:text-[11px]">
+              <p className="text-[10px] font-bold tracking-[0.12em] uppercase sm:text-[11px]">
                 Destination discovered:{' '}
                 <span style={{ color: toast.color }}>{toast.name}</span>
               </p>
@@ -457,13 +435,13 @@ export function ExploreHud({
 
           <div className="flex items-end justify-between gap-2">
             <div className="hud-panel pointer-events-auto hidden max-w-[350px] p-3 md:block">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[10px] font-medium tracking-wider text-slate-300 uppercase">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[10px] font-bold tracking-wider uppercase">
                 <span className="flex items-center gap-1">
                   <Key>W</Key>
                   <Key>A</Key>
                   <Key>S</Key>
                   <Key>D</Key>
-                  <span className="text-slate-500">/</span>
+                  <span className="text-ink/50">/</span>
                   <Key>↑</Key>
                   <Key>←</Key>
                   <Key>↓</Key>
@@ -479,7 +457,7 @@ export function ExploreHud({
                   <span>Pause</span>
                 </span>
               </div>
-              <p className="mt-1.5 text-[10px] text-slate-500">
+              <p className="mt-1.5 text-[10px] text-ink/70">
                 {reducedMotion
                   ? 'Reduced motion: ambient animation and engine trails are off.'
                   : 'Local demo only. Fly close to a beacon to scan it.'}

@@ -33,7 +33,9 @@ export function AccountBar() {
           Connect wallet
         </button>
         {(localError ?? error) && (
-          <span className="max-w-48 text-xs text-rose-300">{localError ?? error}</span>
+          <span className="max-w-48 border border-ink px-2 py-1 text-xs font-bold">
+            {localError ?? error}
+          </span>
         )}
       </div>
     );
@@ -50,10 +52,10 @@ export function AccountBar() {
         >
           {busy ? 'Funding...' : 'Fund demo account'}
         </button>
-        {error && <span className="text-xs text-rose-300">{error}</span>}
+        {error && <span className="border border-ink px-2 py-1 text-xs font-bold">{error}</span>}
         <button
           type="button"
-          className="rounded-lg px-2 py-1 text-xs text-slate-400 hover:text-white"
+          className="px-2 py-1 text-xs font-bold uppercase underline underline-offset-2 hover:no-underline"
           onClick={() => void disconnect()}
         >
           Disconnect
@@ -68,22 +70,22 @@ export function AccountBar() {
         href={explorerAccountUrl(address)}
         target="_blank"
         rel="noreferrer"
-        className="rounded-lg border border-slate-700 px-2 py-1 font-mono text-xs hover:bg-slate-900"
+        className="border border-ink px-2 py-1 font-mono text-xs hover:bg-ink hover:text-paper"
         title={address}
       >
         {shortAddress(address)}
       </a>
-      <span className="text-xs text-slate-400">{balance ? `${balance} XLM` : '...'}</span>
+      <span className="text-xs font-bold">{balance ? `${balance} XLM` : '...'}</span>
       <span
-        className={`hidden rounded-lg px-2 py-1 text-xs sm:inline ${
-          mode === 'demo' ? 'bg-amber-500/15 text-amber-200' : 'bg-emerald-500/15 text-emerald-200'
+        className={`hidden border border-ink px-2 py-1 text-[10px] font-bold uppercase tracking-wide sm:inline ${
+          mode === 'demo' ? 'bg-ink text-paper' : 'bg-paper text-ink'
         }`}
       >
         {mode === 'demo' ? 'Testnet demo account, no real value' : 'Wallet'}
       </span>
       <button
         type="button"
-        className="rounded-lg px-2 py-1 text-xs text-slate-400 hover:text-white"
+        className="px-2 py-1 text-xs font-bold uppercase underline underline-offset-2 hover:no-underline"
         onClick={() => void disconnect()}
       >
         Disconnect

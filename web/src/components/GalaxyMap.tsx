@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { BOSS_QUEST_ID, PUZZLE_QUEST_ID } from '../config.ts';
 import type { ItemView } from '../stellar/registry.ts';
+import { Icon } from './art/Icon.tsx';
 
 interface GalaxyMapProps {
   owned: ItemView[] | null;
@@ -70,31 +71,28 @@ export function GalaxyMap({ owned }: GalaxyMapProps) {
 
   return (
     <section className="hud-panel overflow-hidden p-3 sm:p-4" aria-label="Galaxy map">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 px-1">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 px-1">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-cyan-300/80">
-            Galaxy map
-          </p>
-          <h1 className="text-glow text-xl font-black uppercase tracking-tight text-white sm:text-2xl">
+          <p className="label mb-1">02 / Sector map // 04 signals</p>
+          <h1 className="font-pixel text-[clamp(1.7rem,4vw,2.6rem)] leading-[0.92] font-bold tracking-[-0.03em] uppercase">
             Stellar Realms Command Hub
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="hidden items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-cyan-200 sm:flex">
-            <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-300" />
+          <span className="hidden border border-ink px-2 py-1 text-[11px] font-bold uppercase tracking-[0.14em] sm:inline">
             Choose a world
           </span>
           <Link
             to="/explore"
-            className="inline-flex items-center gap-2 rounded-full border border-cyan-300/50 bg-cyan-400/20 px-3.5 py-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-cyan-50 shadow-[0_0_22px_rgba(34,211,238,0.28)] transition hover:bg-cyan-400/30 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            className="btn-secondary min-h-9 gap-1.5 px-3 py-1.5 text-xs"
           >
-            <span aria-hidden>➤</span>
+            <Icon name="explorer" size={15} />
             Explore galaxy
           </Link>
         </div>
       </div>
 
-      <div className="relative overflow-hidden border-2 border-white/30 bg-black p-3 sm:h-[530px] sm:p-0">
+      <div className="relative overflow-hidden border-2 border-ink bg-night p-3 text-paper sm:h-[530px] sm:p-0">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="star-layer star-layer-far animate-twinkle" />
           <div className="star-layer star-layer-near animate-twinkle-slow" />
@@ -102,15 +100,13 @@ export function GalaxyMap({ owned }: GalaxyMapProps) {
 
         {/* Central star and orbit rings (desktop). */}
         <div aria-hidden className="pointer-events-none hidden sm:block">
-          <div className="animate-orbit absolute left-1/2 top-1/2 h-[290px] w-[290px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-cyan-300/15">
-            <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.9)]" />
+          <div className="animate-orbit absolute top-1/2 left-1/2 h-[290px] w-[290px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-paper/25">
+            <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-paper" />
           </div>
-          <div className="absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.06]" />
-          <div className="star-core absolute left-1/2 top-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full" />
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 translate-y-14 text-center">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-amber-200/70">
-              Core
-            </p>
+          <div className="absolute top-1/2 left-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-paper/10" />
+          <div className="star-core absolute top-1/2 left-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 translate-y-14 text-center">
+            <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-paper/70">Core</p>
           </div>
         </div>
 
@@ -120,7 +116,7 @@ export function GalaxyMap({ owned }: GalaxyMapProps) {
               key={planet.to}
               to={planet.to}
               aria-label={`${planet.tag}: ${planet.name}`}
-              className={`group flex flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-center transition duration-300 hover:border-cyan-300/40 hover:bg-cyan-400/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 sm:absolute sm:w-40 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:hover:bg-transparent ${planet.position}`}
+              className={`group flex flex-col items-center gap-2 border-2 border-paper/40 bg-night p-3 text-center text-paper transition duration-300 hover:border-paper sm:absolute sm:w-44 sm:border-0 sm:bg-transparent sm:p-0 ${planet.position}`}
             >
               <div
                 className="animate-floaty relative flex h-16 w-16 items-center justify-center sm:h-24 sm:w-24"
@@ -130,16 +126,16 @@ export function GalaxyMap({ owned }: GalaxyMapProps) {
                   {planet.ring && <span className="planet-ring" />}
                 </span>
               </div>
-              <span className="rounded-full border border-cyan-300/25 bg-cyan-400/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-cyan-200">
+              <span className="border border-paper/70 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em]">
                 {planet.tag}
               </span>
-              <span className="text-sm font-bold text-white transition group-hover:text-cyan-100 sm:text-base">
+              <span className="font-pixel text-lg leading-none font-bold uppercase sm:text-xl">
                 {planet.name}
               </span>
-              <span className="hidden text-[11px] leading-snug text-slate-400 sm:block">
+              <span className="hidden text-xs leading-snug text-haze sm:block">
                 {planet.description}
               </span>
-              <span className="text-[10px] font-medium uppercase tracking-wider text-emerald-200/90">
+              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-haze">
                 {planet.status}
               </span>
             </Link>

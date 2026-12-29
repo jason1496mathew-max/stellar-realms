@@ -1,9 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SetupNotice } from '../components/SetupNotice.tsx';
-import { contractsReady, shortAddress } from '../config.ts';
+import { SpaceArt, type SpaceArtType } from '../components/art/SpaceArt.tsx';
+import { PageHeader } from '../components/ui/PageHeader.tsx';
+import {
+  BOSS_RULES_ID,
+  PUZZLE_RULES_ID,
+  contractsReady,
+  shortAddress,
+} from '../config.ts';
 import { getCollection, getQuest, type ItemView } from '../stellar/registry.ts';
 import { useSession } from '../stellar/session.tsx';
+
+function artForRules(rules: string): SpaceArtType {
+  if (BOSS_RULES_ID !== null && rules === BOSS_RULES_ID) return 'boss';
+  if (PUZZLE_RULES_ID !== null && rules === PUZZLE_RULES_ID) return 'rune';
+  return 'shard';
+}
 
 /** Items owned by the current account: earned from wins and bought on the market. */
 export function CollectionPage() {
@@ -65,24 +78,30 @@ export function CollectionPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-baseline justify-between gap-3">
-        <h1 className="text-2xl font-bold">My collection</h1>
-        {address && <span className="font-mono text-xs text-slate-400">{shortAddress(address)}</span>}
-      </div>
+    <div className="space-y-5">
+      <PageHeader code="03 — Collection // On-chain inventory" title="My collection">
+        {address && (
+          <span
+            className="border-2 border-ink bg-paper px-3 py-1.5 font-mono text-xs shadow-[3px_3px_0_#151513]"
+            title={address}
+          >
+            {shortAddress(address)}
+          </span>
+        )}
+      </PageHeader>
 
       {!address && (
-        <div className="card text-sm text-slate-300">
+        <div className="card text-sm">
           Use Play now or Connect wallet at the top of the page to see your items. Win a boss fight or a
           puzzle level to earn an item, or buy one on the market.
         </div>
       )}
 
-      {address && loading && <div className="card">Loading your items...</div>}
+      {address && loading && <div className="card text-sm font-bold uppercase">Loading your items...</div>}
 
       {address && error && (
-        <div className="card space-y-2">
-          <p className="text-rose-200">{error}</p>
+        <div className="card space-y-3">
+          <p className="text-sm font-bold">{error}</p>
           <button type="button" className="btn-secondary" onClick={() => setReloadKey((k) => k + 1)}>
             Try again
           </button>
@@ -90,8 +109,8 @@ export function CollectionPage() {
       )}
 
       {address && !loading && !error && items && items.length === 0 && (
-        <div className="card space-y-3 text-sm text-slate-300">
-          <p>You have no items yet.</p>
+        <div className="card space-y-3 text-sm">
+          <p className="font-pixel text-2xl leading-none font-bold uppercase">You have no items yet.</p>
           <p>Failed attempts cost no XLM and mint nothing. Keep trying as often as you like.</p>
           <div className="flex flex-wrap gap-3">
             <Link to="/boss" className="btn-primary">
@@ -106,41 +125,45 @@ export function CollectionPage() {
 
       {address && !loading && !error && items && items.length > 0 && (
         <>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm font-bold uppercase tracking-wide">
             {items.length} {items.length === 1 ? 'item' : 'items'} owned on chain.
           </p>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((item) => {
               const earned = item.originalEarner === address;
               return (
-                <div key={item.id} className="card space-y-2">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h2 className="text-lg font-semibold">Item #{item.id}</h2>
-                    <span
-                      className={`rounded-lg px-2 py-1 text-xs font-semibold ${
-                        earned
-                          ? 'bg-emerald-500/15 text-emerald-200'
-                          : 'bg-indigo-500/15 text-indigo-200'
-                      }`}
-                    >
-                      {earned ? 'Earned by you' : 'Bought or received'}
-                    </span>
+                <article key={item.id} className="panel flex flex-col">
+                  <div className="grid h-36 place-items-center border-b-2 border-ink bg-ink text-paper">
+                    <SpaceArt type={artForRules(item.rules)} className="h-28 w-32" />
                   </div>
-                  <p className="text-sm text-slate-300">
-                    {titles[item.questId] ?? `Quest #${item.questId}`} (#{item.questId})
-                  </p>
-                  <p className="text-xs text-slate-400">
-                    Minted by {shortAddress(item.originalEarner)}
-                  </p>
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <Link to={`/item/${item.id}`} className="btn-secondary text-sm">
-                      Open item
-                    </Link>
-                    <Link to={`/market?item=${item.id}`} className="btn-secondary text-sm">
-                      Open in market
-                    </Link>
+                  <div className="flex flex-1 flex-col gap-2 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm">SR—{item.id}</span>
+                      <span
+                        className={`border border-ink px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                          earned ? 'bg-ink text-paper' : ''
+                        }`}
+                      >
+                        {earned ? 'Earned by you' : 'Bought or received'}
+                      </span>
+                    </div>
+                    <h2 className="font-pixel text-3xl leading-none font-bold">Item #{item.id}</h2>
+                    <p className="text-sm">
+                      {titles[item.questId] ?? `Quest #${item.questId}`} (#{item.questId})
+                    </p>
+                    <p className="text-xs text-ink/70">
+                      Minted by {shortAddress(item.originalEarner)}
+                    </p>
+                    <div className="mt-auto flex flex-wrap gap-2 pt-2">
+                      <Link to={`/item/${item.id}`} className="btn-primary min-h-9 px-3 py-1.5 text-xs">
+                        Open item
+                      </Link>
+                      <Link to={`/market?item=${item.id}`} className="btn-secondary min-h-9 px-3 py-1.5 text-xs">
+                        Open in market
+                      </Link>
+                    </div>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>

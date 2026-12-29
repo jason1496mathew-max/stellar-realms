@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { StrKey } from '@stellar/stellar-sdk';
 import { SetupNotice } from '../components/SetupNotice.tsx';
+import { PageHeader } from '../components/ui/PageHeader.tsx';
+import { Panel } from '../components/ui/Panel.tsx';
 import { contractsReady, explorerTxUrl, shortAddress } from '../config.ts';
 import {
   buyItem,
@@ -214,38 +216,41 @@ export function MarketPage() {
   const isOwner = item !== null && address !== null && item.owner === address;
 
   return (
-    <div className="relative isolate space-y-4">
+    <div className="relative isolate space-y-5">
       <div
         aria-hidden
         className="rpg-backdrop"
         style={{ backgroundImage: "url('/art/terminal.jpg')" }}
       />
-      <div className="flex items-baseline justify-between">
-        <h1 className="text-2xl font-bold">Market</h1>
-        <span className="text-sm text-slate-400">Prices are in testnet XLM</span>
-      </div>
 
-      <div className="card space-y-3">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-lg font-semibold">Items for sale</h2>
+      <PageHeader code="04 — Marketplace // Testnet XLM" title="Market">
+        <span className="border-2 border-ink bg-paper px-3 py-1.5 text-xs font-bold uppercase tracking-wide shadow-[3px_3px_0_#151513]">
+          Prices are in testnet XLM
+        </span>
+      </PageHeader>
+
+      <Panel
+        heading="Items for sale"
+        action={
           <button
             type="button"
-            className="text-sm text-indigo-300 hover:underline disabled:opacity-50"
+            className="btn-secondary min-h-9 px-3 py-1.5 text-xs disabled:opacity-50"
             disabled={marketLoading || busy}
             onClick={() => void loadMarket()}
           >
             {marketLoading ? 'Loading...' : 'Refresh'}
           </button>
-        </div>
-
-        {marketError && <p className="text-sm text-rose-200">{marketError}</p>}
+        }
+        bodyClassName="space-y-3 p-4"
+      >
+        {marketError && <p className="text-sm font-bold">{marketError}</p>}
 
         {marketItems === null && !marketError && (
-          <p className="text-sm text-slate-300">Loading the items for sale...</p>
+          <p className="text-sm">Loading the items for sale...</p>
         )}
 
         {marketItems !== null && marketItems.length === 0 && !marketLoading && (
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-ink/70">
             No items are for sale now. Load your item below and list it, or come back later.
           </p>
         )}
@@ -257,23 +262,27 @@ export function MarketPage() {
               return (
                 <li
                   key={entry.item.id}
-                  className="flex flex-col gap-2 rounded-xl border border-slate-800 p-3 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-2 border-2 border-ink p-3 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="space-y-1">
                     <Link
                       to={`/item/${entry.item.id}`}
-                      className="font-semibold text-indigo-300 hover:underline"
+                      className="font-pixel text-xl leading-none font-bold uppercase underline underline-offset-4 hover:no-underline"
                     >
                       Item #{entry.item.id}
                     </Link>
-                    <p className="text-sm text-slate-300">
+                    <p className="text-sm">
                       {stroopsToXlm(entry.listing.price)} XLM · seller{' '}
                       {shortAddress(entry.listing.seller)}
-                      {mine && <span className="ml-2 text-xs text-emerald-300">that is you</span>}
+                      {mine && (
+                        <span className="ml-2 border border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase">
+                          that is you
+                        </span>
+                      )}
                     </p>
                   </div>
                   {mine ? (
-                    <span className="text-sm text-slate-400">This is your listing.</span>
+                    <span className="text-sm text-ink/70">This is your listing.</span>
                   ) : address ? (
                     <button
                       type="button"
@@ -284,33 +293,31 @@ export function MarketPage() {
                       {busy ? 'Working...' : `Buy for ${stroopsToXlm(entry.listing.price)} XLM`}
                     </button>
                   ) : (
-                    <span className="text-sm text-slate-400">Connect a wallet to buy.</span>
+                    <span className="text-sm text-ink/70">Connect a wallet to buy.</span>
                   )}
                 </li>
               );
             })}
           </ul>
         )}
-      </div>
+      </Panel>
 
       {status && (
-        <p className="text-sm text-slate-300" role="status">
+        <p className="text-sm font-bold uppercase tracking-wide" role="status">
           {STATUS_TEXT[status]}
         </p>
       )}
 
       {notice && (
         <div
-          className={`card space-y-2 ${
-            notice.kind === 'ok'
-              ? 'border-emerald-800 bg-emerald-950/30 text-emerald-200'
-              : 'border-rose-800 bg-rose-950/40 text-rose-200'
+          className={`space-y-2 border-2 border-ink p-4 shadow-[4px_4px_0_#151513] ${
+            notice.kind === 'ok' ? 'bg-ink text-paper' : 'bg-paper text-ink'
           }`}
         >
           <p className="text-sm">{notice.text}</p>
           {notice.hash && (
             <a
-              className="text-sm text-indigo-300 hover:underline"
+              className="inline-block text-sm font-bold underline underline-offset-2 hover:no-underline"
               href={explorerTxUrl(notice.hash)}
               target="_blank"
               rel="noreferrer"
@@ -321,11 +328,11 @@ export function MarketPage() {
         </div>
       )}
 
-      <form className="card flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={handleLoad}>
+      <form className="panel flex flex-col gap-3 p-4 sm:flex-row sm:items-end" onSubmit={handleLoad}>
         <label className="flex-1">
           <span className="label">Item number</span>
           <input
-            className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-base text-slate-100"
+            className="field mt-1"
             inputMode="numeric"
             placeholder="For example 1"
             value={itemInput}
@@ -337,12 +344,12 @@ export function MarketPage() {
         </button>
       </form>
 
-      {loading && <div className="card">Loading the item...</div>}
+      {loading && <div className="card text-sm font-bold uppercase">Loading the item...</div>}
 
       {error && (
         <div className="card space-y-2">
-          <p className="text-rose-200">{error}</p>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm font-bold">{error}</p>
+          <p className="text-sm text-ink/70">
             Find item numbers on the pages you get after a claim, or open the link the owner shared.
           </p>
         </div>
@@ -350,48 +357,57 @@ export function MarketPage() {
 
       {item && quest && !loading && !error && (
         <>
-          <div className="card space-y-3">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-xl font-semibold">Item #{item.id}</h2>
-              <Link to={`/item/${item.id}`} className="text-sm text-indigo-300 hover:underline">
+          <Panel
+            heading={`Item #${item.id}`}
+            action={
+              <Link
+                to={`/item/${item.id}`}
+                className="text-sm font-bold underline underline-offset-2 hover:no-underline"
+              >
                 Open the item page →
               </Link>
-            </div>
-            <p className="text-sm text-slate-300">
+            }
+            bodyClassName="space-y-3 p-4"
+          >
+            <p className="text-sm">
               {quest.title} · minted by {shortAddress(item.originalEarner)}
             </p>
-            <p className="text-sm text-slate-300">
-              Owner: <span className="font-mono text-slate-100">{shortAddress(item.owner)}</span>
-              {isOwner && <span className="ml-2 text-xs text-emerald-300">that is you</span>}
+            <p className="text-sm">
+              Owner: <span className="font-mono font-bold">{shortAddress(item.owner)}</span>
+              {isOwner && (
+                <span className="ml-2 border border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase">
+                  that is you
+                </span>
+              )}
             </p>
             {listing ? (
-              <p className="rounded-xl border border-indigo-800 bg-indigo-950/30 p-3 text-sm">
+              <div className="border-2 border-ink bg-ink p-3 text-paper">
                 <span className="label">For sale</span>
-                <span className="mt-1 block text-lg font-semibold">
+                <span className="mt-1 block font-pixel text-2xl leading-none font-bold">
                   {stroopsToXlm(listing.price)} XLM
                 </span>
-                <span className="text-slate-300">Seller: {shortAddress(listing.seller)}</span>
-              </p>
+                <span className="text-sm text-haze">Seller: {shortAddress(listing.seller)}</span>
+              </div>
             ) : (
-              <p className="text-sm text-slate-400">This item is not for sale.</p>
+              <p className="text-sm text-ink/70">This item is not for sale.</p>
             )}
-          </div>
+          </Panel>
 
           {!address && (
-            <div className="card text-sm text-slate-300">
+            <div className="card text-sm">
               Use Play now or Connect wallet at the top of the page to list, buy, cancel or transfer.
             </div>
           )}
 
           {address && (
-            <div className="space-y-4">
+            <div className="grid gap-5 lg:grid-cols-2">
               {isOwner && !listing && (
-                <form className="card space-y-3" onSubmit={handleList}>
-                  <h3 className="text-lg font-semibold">List for sale</h3>
+                <form className="panel space-y-3 p-4" onSubmit={handleList}>
+                  <h3 className="font-pixel text-2xl leading-none font-bold uppercase">List for sale</h3>
                   <label className="block">
                     <span className="label">Price in XLM</span>
                     <input
-                      className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-base text-slate-100"
+                      className="field mt-1"
                       inputMode="decimal"
                       placeholder="For example 10"
                       value={priceInput}
@@ -406,9 +422,9 @@ export function MarketPage() {
               )}
 
               {isOwner && listing && (
-                <div className="card space-y-3">
-                  <h3 className="text-lg font-semibold">Your listing</h3>
-                  <p className="text-sm text-slate-300">
+                <div className="panel space-y-3 p-4">
+                  <h3 className="font-pixel text-2xl leading-none font-bold uppercase">Your listing</h3>
+                  <p className="text-sm">
                     Listed for {stroopsToXlm(listing.price)} XLM. A buyer pays you in the same
                     transaction that changes the owner.
                   </p>
@@ -424,9 +440,9 @@ export function MarketPage() {
               )}
 
               {!isOwner && listing && (
-                <div className="card space-y-3">
-                  <h3 className="text-lg font-semibold">Buy this item</h3>
-                  <p className="text-sm text-slate-300">
+                <div className="panel space-y-3 p-4">
+                  <h3 className="font-pixel text-2xl leading-none font-bold uppercase">Buy this item</h3>
+                  <p className="text-sm">
                     You pay {stroopsToXlm(listing.price)} XLM. The contract checks the price before it
                     pays the seller and moves the item to you.
                   </p>
@@ -442,16 +458,18 @@ export function MarketPage() {
               )}
 
               {isOwner && (
-                <form className="card space-y-3" onSubmit={handleTransfer}>
-                  <h3 className="text-lg font-semibold">Transfer to another account</h3>
-                  <p className="text-sm text-slate-300">
+                <form className="panel space-y-3 p-4" onSubmit={handleTransfer}>
+                  <h3 className="font-pixel text-2xl leading-none font-bold uppercase">
+                    Transfer to another account
+                  </h3>
+                  <p className="text-sm">
                     Give the item away. Any listing is cancelled. The history keeps the last 10
                     owners.
                   </p>
                   <label className="block">
                     <span className="label">Recipient address</span>
                     <input
-                      className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100"
+                      className="field mt-1 font-mono text-sm"
                       placeholder="G..."
                       value={toInput}
                       onChange={(e) => setToInput(e.target.value)}
@@ -465,7 +483,6 @@ export function MarketPage() {
               )}
             </div>
           )}
-
         </>
       )}
     </div>

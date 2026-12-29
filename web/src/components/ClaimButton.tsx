@@ -46,8 +46,10 @@ export function ClaimButton({ questId, moves, label = 'Claim item' }: ClaimButto
 
   if (result) {
     return (
-      <div className="card space-y-3 border-emerald-800 bg-emerald-950/30">
-        <p className="font-semibold text-emerald-200">Item #{result.itemId} minted for you.</p>
+      <div className="card space-y-3">
+        <p className="font-pixel text-2xl leading-none font-bold uppercase">
+          Item #{result.itemId} minted for you.
+        </p>
         <div className="flex flex-wrap gap-3">
           <Link to={`/item/${result.itemId}`} className="btn-primary">
             Open the item
@@ -78,11 +80,9 @@ export function ClaimButton({ questId, moves, label = 'Claim item' }: ClaimButto
       >
         {busy ? 'Working...' : label}
       </button>
-      {status && <p className="text-sm text-slate-300">{STATUS_TEXT[status]}</p>}
+      {status && <p className="text-sm">{STATUS_TEXT[status]}</p>}
       {error && (
-        <p className="rounded-xl border border-rose-800 bg-rose-950/40 p-3 text-sm text-rose-200">
-          {error}
-        </p>
+        <p className="border-2 border-ink bg-night p-3 text-sm text-paper">{error}</p>
       )}
     </div>
   );

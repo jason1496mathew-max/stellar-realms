@@ -1,6 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { SetupNotice } from '../components/SetupNotice.tsx';
+import { SpaceArt, type SpaceArtType } from '../components/art/SpaceArt.tsx';
+import { PageHeader } from '../components/ui/PageHeader.tsx';
+import { Panel } from '../components/ui/Panel.tsx';
 import {
   BOSS_RULES_ID,
   PUZZLE_RULES_ID,
@@ -20,6 +23,9 @@ import {
   simulateBoss,
 } from '../rules/index.ts';
 import { getItem, getQuest, type ItemView, type QuestView } from '../stellar/registry.ts';
+
+const LINK_CLASS =
+  'font-mono text-xs underline decoration-1 underline-offset-2 hover:bg-ink hover:text-paper hover:no-underline';
 
 export function ItemPage() {
   const { id } = useParams();
@@ -74,12 +80,12 @@ export function ItemPage() {
     );
   }
 
-  if (loading) return <div className="card">Loading the item...</div>;
+  if (loading) return <div className="card text-sm font-bold uppercase">Loading the item...</div>;
 
   if (error) {
     return (
       <div className="card space-y-3">
-        <p className="text-rose-200">{error}</p>
+        <p className="text-sm font-bold">{error}</p>
         <Link to="/" className="btn-secondary">
           Back home
         </Link>
@@ -97,30 +103,35 @@ export function ItemPage() {
   const puzzleSum = isPuzzle
     ? item.moves.reduce((acc, i) => acc + runeValues(seed)[i], 0)
     : 0;
+  const art: SpaceArtType = isBoss ? 'boss' : isPuzzle ? 'rune' : 'shard';
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-baseline justify-between gap-3">
-        <h1 className="text-2xl font-bold">Item #{item.id}</h1>
+    <div className="space-y-5">
+      <PageHeader
+        code="03 / FILE — Artifact record"
+        title={`Item #${item.id}`}
+        description={`${quest.title} (#${quest.id})`}
+      >
         <span
-          className={`rounded-lg px-2 py-1 text-xs font-semibold ${
-            quest.verified
-              ? 'bg-emerald-500/15 text-emerald-200'
-              : 'bg-slate-700/50 text-slate-300'
+          className={`border-2 border-ink px-3 py-1.5 text-xs font-bold uppercase tracking-wide shadow-[3px_3px_0_#151513] ${
+            quest.verified ? 'bg-ink text-paper' : 'bg-paper text-ink'
           }`}
         >
           {quest.verified ? 'Verified rules' : 'Community rules'}
         </span>
-      </div>
+      </PageHeader>
 
-      <div className="card space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2">
+      <Panel heading="Artifact record" meta={`SR—${item.id}`} bodyClassName="space-y-4 p-4">
+        <div className="grid h-40 place-items-center border-2 border-ink bg-ink text-paper sm:h-48">
+          <SpaceArt type={art} className="h-32 w-40" />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Quest">
             {quest.title} (#{quest.id})
           </Field>
           <Field label="Rules contract">
             <a
-              className="font-mono text-xs text-indigo-300 hover:underline"
+              className={LINK_CLASS}
               href={explorerContractUrl(item.rules)}
               target="_blank"
               rel="noreferrer"
@@ -130,7 +141,7 @@ export function ItemPage() {
           </Field>
           <Field label="Earner">
             <a
-              className="font-mono text-xs text-indigo-300 hover:underline"
+              className={LINK_CLASS}
               href={explorerAccountUrl(item.originalEarner)}
               target="_blank"
               rel="noreferrer"
@@ -140,7 +151,7 @@ export function ItemPage() {
           </Field>
           <Field label="Owner">
             <a
-              className="font-mono text-xs text-indigo-300 hover:underline"
+              className={LINK_CLASS}
               href={explorerAccountUrl(item.owner)}
               target="_blank"
               rel="noreferrer"
@@ -153,77 +164,77 @@ export function ItemPage() {
           </Field>
           <Field label="Winning moves">{item.moves.join(', ')}</Field>
         </div>
-      </div>
+      </Panel>
 
-      <div className="card">
-        <h2 className="mb-2 text-lg font-semibold">Replay</h2>
+      <Panel heading="Replay" bodyClassName="space-y-3 p-4">
         {bossSim && (
-          <div className="mb-3 space-y-1 text-sm text-slate-300">
+          <div className="space-y-1 text-sm">
             <p>
               {bossSim.won
                 ? `The rules replay the fight: the boss fell after ${(bossSim.ticks * TICK_MS / 1000).toFixed(1)}s with ${bossSim.playerHp} HP left.`
                 : 'The rules do not replay as a win. This is a bug; please report it.'}
             </p>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-ink/70">
               Shots: {bossSim.shots.light} light, {bossSim.shots.heavy} heavy, {bossSim.shots.special} special.
               Hits: {bossSim.hits.light} light, {bossSim.hits.heavy} heavy, {bossSim.hits.special} special.
             </p>
           </div>
         )}
         {replay.length > 0 && (
-          <ol className="max-h-80 space-y-1 overflow-y-auto text-sm text-slate-300">
+          <ol className="max-h-80 space-y-1 overflow-y-auto border-t-2 border-ink pt-2 text-sm">
             {replay.map((step) => (
               <li key={step.tick} className="flex gap-2">
-                <span className="w-16 shrink-0 font-mono text-slate-500">T{step.tick}</span>
-                <span className="w-20 shrink-0 font-mono text-xs text-slate-400">{step.action}</span>
+                <span className="w-16 shrink-0 font-mono text-ink/60">T{step.tick}</span>
+                <span className="w-20 shrink-0 font-mono text-xs text-ink/70">{step.action}</span>
                 <span>{step.text}</span>
               </li>
             ))}
           </ol>
         )}
         {isPuzzle && (
-          <div className="space-y-2 text-sm text-slate-300">
+          <div className="space-y-2 text-sm">
             <p>
               Runes chosen: {item.moves.join(', ')}. Sum {puzzleSum}, target {puzzleTarget(seed)}.
             </p>
-            <p>{puzzleWin(seed, item.moves) ? 'The sum matches the target.' : 'The sum does not match.'}</p>
-            <p className="text-slate-500">Rune values: {runeValues(seed).slice(0, RUNES).join(', ')}</p>
+            <p className="font-bold uppercase">
+              {puzzleWin(seed, item.moves) ? 'The sum matches the target.' : 'The sum does not match.'}
+            </p>
+            <p className="text-ink/60">Rune values: {runeValues(seed).slice(0, RUNES).join(', ')}</p>
           </div>
         )}
         {!bossSim && !isPuzzle && (
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-ink/70">
             This item uses a rules contract this build does not know.
           </p>
         )}
-      </div>
+      </Panel>
 
-      <div className="card">
-        <h2 className="mb-2 text-lg font-semibold">History</h2>
-        <ol className="space-y-1 text-sm text-slate-300">
+      <Panel heading="History" bodyClassName="p-4">
+        <ol className="space-y-1 text-sm">
           {item.history.map((owner, index) => (
             <li key={`${owner}-${index}`} className="flex items-center gap-2">
-              <span className="w-6 text-right font-mono text-slate-500">{index + 1}</span>
+              <span className="w-6 text-right font-mono text-ink/60">{index + 1}</span>
               <a
-                className="font-mono text-indigo-300 hover:underline"
+                className={LINK_CLASS}
                 href={explorerAccountUrl(owner)}
                 target="_blank"
                 rel="noreferrer"
               >
                 {shortAddress(owner)}
               </a>
-              {index === 0 && <span className="text-xs text-slate-500">earner</span>}
+              {index === 0 && <span className="text-xs font-bold uppercase">earner</span>}
               {index === item.history.length - 1 && item.history.length > 1 && (
-                <span className="text-xs text-slate-500">current owner</span>
+                <span className="text-xs font-bold uppercase">current owner</span>
               )}
             </li>
           ))}
         </ol>
-      </div>
+      </Panel>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs leading-relaxed">
         Contract:{' '}
         <a
-          className="text-indigo-300 hover:underline"
+          className="underline underline-offset-2 hover:bg-ink hover:text-paper hover:no-underline"
           href={explorerContractUrl(item.rules)}
           target="_blank"
           rel="noreferrer"
@@ -231,7 +242,10 @@ export function ItemPage() {
           rules
         </a>{' '}
         · The earner can share this page; reading it needs no wallet.{' '}
-        <Link to={`/market?item=${item.id}`} className="text-indigo-300 hover:underline">
+        <Link
+          to={`/market?item=${item.id}`}
+          className="underline underline-offset-2 hover:bg-ink hover:text-paper hover:no-underline"
+        >
           Open item #{item.id} in the market
         </Link>
       </p>
@@ -243,7 +257,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
       <span className="label">{label}</span>
-      <div className="text-sm text-slate-100">{children}</div>
+      <div className="mt-0.5 text-sm">{children}</div>
     </div>
   );
 }

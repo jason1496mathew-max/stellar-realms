@@ -7,12 +7,15 @@ import { contractsReady } from '../config.ts';
 export function SetupNotice() {
   if (contractsReady()) return null;
   return (
-    <div className="card mb-4 border-amber-800 bg-amber-950/30 text-sm text-amber-100">
-      <p className="font-semibold">Contracts are not set in this build.</p>
-      <p className="mt-1">
-        Run <code className="rounded bg-black/30 px-1">scripts/deploy.sh</code> to deploy the
-        contracts on testnet and write <code className="rounded bg-black/30 px-1">web/.env</code>.
-        Until then you can play, but you cannot mint.
+    <div className="mb-4 border-2 border-ink bg-night p-4 text-sm text-paper shadow-[4px_4px_0_#151513]">
+      <p className="font-pixel text-xl leading-none font-bold uppercase">
+        Contracts are not set in this build.
+      </p>
+      <p className="mt-2">
+        Run <code className="border border-paper/50 bg-paper/10 px-1">scripts/deploy.sh</code> to
+        deploy the contracts on testnet and write{' '}
+        <code className="border border-paper/50 bg-paper/10 px-1">web/.env</code>. Until then you
+        can play, but you cannot mint.
       </p>
     </div>
   );

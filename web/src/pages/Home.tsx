@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Icon } from '../components/art/Icon.tsx';
 import { GalaxyMap } from '../components/GalaxyMap.tsx';
 import { PlayerHud } from '../components/PlayerHud.tsx';
 import { SetupNotice } from '../components/SetupNotice.tsx';
@@ -44,7 +45,7 @@ function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
           : claimedBoss
             ? 'Complete: item claimed'
             : 'Open: no item claimed yet',
-      accent: 'text-rose-200 border-rose-300/25 bg-rose-400/10',
+      accent: 'border-2 border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em]',
     },
     {
       to: '/puzzle',
@@ -61,7 +62,7 @@ function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
           : claimedPuzzle
             ? 'Complete: item claimed'
             : 'Open: no item claimed yet',
-      accent: 'text-cyan-200 border-cyan-300/25 bg-cyan-400/10',
+      accent: 'border-2 border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em]',
     },
     {
       to: '/collection',
@@ -75,7 +76,7 @@ function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
           : ownedStatus === 'loading'
             ? 'Syncing...'
             : 'View collection',
-      accent: 'text-amber-200 border-amber-300/25 bg-amber-400/10',
+      accent: 'border-2 border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em]',
     },
     {
       to: '/market',
@@ -89,7 +90,7 @@ function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
           : ownedStatus === 'loading'
             ? 'Syncing...'
             : 'Browse listings',
-      accent: 'text-violet-200 border-violet-300/25 bg-violet-400/10',
+      accent: 'border-2 border-ink px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em]',
     },
   ];
 
@@ -97,30 +98,26 @@ function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
 
   return (
     <aside className="hud-panel flex flex-col gap-3 p-3 sm:p-4" aria-label="Mission panel">
-      <div className="flex items-baseline justify-between gap-2 px-1">
+      <div className="flex items-end justify-between gap-2 px-1">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-cyan-300/80">
-            Mission log
-          </p>
-          <h2 className="text-lg font-black uppercase tracking-tight text-white">
-            Available missions
-          </h2>
+          <p className="label mb-1">Mission log</p>
+          <h2 className="font-pixel text-2xl leading-none font-bold uppercase">Available missions</h2>
         </div>
         {address && owned !== null ? (
-          <span className="rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-emerald-200">
+          <span className="border-2 border-ink bg-ink px-2 py-1 font-mono text-xs font-bold text-paper">
             {doneCount}/{missions.length}
           </span>
         ) : (
-          <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] uppercase tracking-wider text-slate-400">
+          <span className="border border-ink px-2 py-1 text-[10px] font-bold uppercase tracking-wider">
             Live
           </span>
         )}
       </div>
 
-      <p className="px-1 text-[11px] leading-snug text-slate-400">{syncText}</p>
+      <p className="px-1 text-xs leading-snug text-ink/75">{syncText}</p>
 
       {!contractsReady() && (
-        <p className="rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-[11px] text-amber-100/90">
+        <p className="border-2 border-ink bg-night px-3 py-2 text-xs text-paper">
           Contracts are not configured. You can play the games, but minting is off.
         </p>
       )}
@@ -130,56 +127,43 @@ function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
           <Link
             key={mission.to}
             to={mission.to}
-            className="group rounded-xl border border-white/10 bg-white/[0.03] p-3 transition hover:border-cyan-300/35 hover:bg-cyan-400/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+            className="group border-2 border-ink p-3 transition-colors hover:bg-ink hover:text-paper"
           >
             <div className="flex items-start gap-2">
               <span
                 aria-hidden
-                className={`mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full border ${
-                  mission.done
-                    ? 'border-emerald-300 bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.9)]'
-                    : 'border-cyan-300/60 bg-cyan-400/20'
+                className={`mt-1 size-2.5 shrink-0 border border-current ${
+                  mission.done ? 'bg-current' : ''
                 }`}
               />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span
-                    className={`rounded border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] ${mission.accent}`}
-                  >
-                    {mission.tag}
-                  </span>
+                  <span className={mission.accent}>{mission.tag}</span>
                   {mission.done && (
-                    <span className="text-[9px] font-semibold uppercase tracking-wider text-emerald-200">
+                    <span className="text-[10px] font-bold uppercase tracking-wider">
                       Complete
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-sm font-bold text-white group-hover:text-cyan-100">
+                <p className="mt-1.5 font-pixel text-xl leading-none font-bold uppercase">
                   {mission.title}
                 </p>
-                <p className="text-[11px] leading-snug text-slate-400">{mission.detail}</p>
-                <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-slate-300">
+                <p className="mt-1 text-xs leading-snug opacity-80">{mission.detail}</p>
+                <p className="mt-1 text-[11px] font-bold uppercase tracking-wider">
                   {mission.status}
                 </p>
               </div>
-              <span
-                aria-hidden
-                className="text-sm text-cyan-300 opacity-60 transition group-hover:translate-x-0.5 group-hover:opacity-100"
-              >
-                →
-              </span>
+              <Icon name="diagonal" size={14} className="opacity-70" />
             </div>
           </Link>
         ))}
       </div>
 
-      <div className="mt-auto grid grid-cols-3 gap-2 border-t border-white/10 pt-3 text-center">
+      <div className="mt-auto grid grid-cols-3 gap-2 border-t-2 border-ink pt-3 text-center">
         {['Play', 'Verify', 'Own'].map((step, index) => (
-          <div key={step} className="rounded-lg border border-white/[0.07] bg-black/20 px-2 py-2">
-            <p className="font-mono text-[10px] text-cyan-300/80">0{index + 1}</p>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-200">
-              {step}
-            </p>
+          <div key={step} className="border border-ink px-2 py-2">
+            <p className="font-mono text-[10px]">0{index + 1}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider">{step}</p>
           </div>
         ))}
       </div>
@@ -226,18 +210,25 @@ export function HomePage() {
   );
 
   return (
-    <div className="relative isolate min-h-[calc(100vh-4rem)] overflow-hidden bg-black text-slate-100">
+    <div className="relative isolate min-h-[100dvh] overflow-hidden bg-night text-paper">
       {/* Deep-space background: monochrome starfield and the distant planet art. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-black">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-night">
         <div className="star-layer star-layer-far animate-twinkle" />
         <div className="star-layer star-layer-near animate-twinkle-slow" />
-        <div className="absolute inset-0 bg-[url('/art/planet.jpg')] bg-cover bg-center opacity-15 grayscale" />
-        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-black to-transparent" />
+        <div className="absolute inset-0 bg-[url('/art/planet.jpg')] bg-cover bg-center opacity-20 grayscale" />
+        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-night to-transparent" />
       </div>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-4 px-3 py-4 sm:px-5 lg:gap-5 lg:py-6">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-4 px-3 py-4 sm:px-6 lg:gap-5 lg:py-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 text-xs font-bold uppercase tracking-[0.1em] text-paper sm:text-sm">
+          <span className="flex items-center gap-2">
+            <Icon name="cross" size={15} /> SYS / 01 — COMMAND HUB
+          </span>
+          <span className="hidden sm:block">STELLAR TESTNET // SESSION ACTIVE</span>
+        </div>
+
         {!contractsReady() && (
-          <div className="mx-auto w-full max-w-3xl [&_.card]:mb-0 [&_.card]:border-amber-400/25 [&_.card]:bg-amber-950/20 [&_.card]:p-3 [&_.card]:text-xs">
+          <div className="mx-auto w-full max-w-3xl">
             <SetupNotice />
           </div>
         )}
@@ -249,7 +240,7 @@ export function HomePage() {
           <MissionPanel address={address} owned={owned} ownedStatus={ownedStatus} />
         </div>
 
-        <p className="px-1 text-[11px] leading-relaxed text-slate-500">
+        <p className="px-1 text-xs leading-relaxed text-haze">
           Limits: a proven win shows the moves are correct, not that a human played; bots can solve
           both games. Extra wallets can claim extra items. Contracts are unaudited and run on
           testnet only.

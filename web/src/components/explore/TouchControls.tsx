@@ -70,12 +70,10 @@ export function TouchControls({ disabled = false, onChange }: TouchControlsProps
             type="button"
             disabled={disabled}
             aria-label={button.label}
-            className={`flex h-11 w-11 touch-none items-center justify-center rounded-xl border text-sm font-bold backdrop-blur-sm transition-colors select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-40 ${
-              button.position
-            } ${
+            className={`flex h-11 w-11 touch-none items-center justify-center border-2 border-ink text-sm font-bold transition-colors select-none disabled:cursor-not-allowed disabled:opacity-40 ${button.position} ${
               isActive
-                ? 'border-cyan-200/80 bg-cyan-400/30 text-white shadow-[0_0_18px_rgba(34,211,238,0.45)]'
-                : 'border-cyan-300/25 bg-slate-950/75 text-cyan-100 hover:bg-cyan-400/15'
+                ? 'bg-ink text-paper'
+                : 'bg-paper text-ink hover:bg-ink hover:text-paper'
             }`}
             onPointerDown={(event) => {
               event.preventDefault();
@@ -105,7 +103,7 @@ export function TouchControls({ disabled = false, onChange }: TouchControlsProps
       })}
       <span
         aria-hidden
-        className="col-start-2 row-start-2 h-2 w-2 self-center justify-self-center rounded-full bg-cyan-300/50"
+        className="col-start-2 row-start-2 h-2 w-2 self-center justify-self-center bg-ink"
       />
     </div>
   );

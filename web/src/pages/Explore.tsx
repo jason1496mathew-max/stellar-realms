@@ -314,7 +314,7 @@ export function ExplorePage() {
 
   return (
     <section
-      className="explore-stage relative isolate h-[100dvh] min-h-[600px] w-full overflow-hidden bg-[#02040d] text-slate-100"
+      className="explore-stage relative isolate h-[100dvh] min-h-[600px] w-full overflow-hidden bg-night text-paper"
       aria-label="Galaxy exploration"
     >
       <canvas

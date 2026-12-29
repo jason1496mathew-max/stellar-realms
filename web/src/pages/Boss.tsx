@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheatPanel } from '../components/CheatPanel.tsx';
 import { ClaimButton } from '../components/ClaimButton.tsx';
+import { PageHeader } from '../components/ui/PageHeader.tsx';
 import { BOSS_QUEST_ID, contractsReady } from '../config.ts';
 import { BattleRenderer } from '../game/BattleRenderer.ts';
 import { isMuted, setMuted, sfx } from '../game/sfx.ts';
@@ -215,48 +216,42 @@ export function BossPage() {
   const seconds = Math.round((moves.length * TICK_MS) / 100) / 10;
 
   return (
-    <div className="relative isolate space-y-4">
+    <div className="relative isolate space-y-5">
       <div
         aria-hidden
         className="rpg-backdrop"
         style={{ backgroundImage: "url('/art/boss.jpg')" }}
       />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-black tracking-tight">The Realm Warden</h1>
-          <p className="text-sm text-slate-400">
-            Dodge its shots and break its hull. Light hits give 2 points, heavy hits give 5.
-            30 points unlocks a special shot.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span
-            className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-              counts
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
-                : 'border-amber-500/40 bg-amber-500/10 text-amber-200'
-            }`}
-          >
-            {counts ? `Quest #${questId}: this win can be minted` : 'Practice fight: wins do not mint'}
-          </span>
-          <button
-            type="button"
-            className="btn-secondary !min-h-9 !px-3 !py-1 text-sm"
-            onClick={toggleSound}
-            aria-pressed={!muted}
-          >
-            {muted ? 'Sound off' : 'Sound on'}
-          </button>
-        </div>
-      </div>
+
+      <PageHeader
+        code="01 / A — Boss Arena // Training or Quest"
+        title="The Realm Warden"
+        description="Dodge its shots and break its hull. Light hits give 2 points, heavy hits give 5. 30 points unlocks a special shot."
+      >
+        <span
+          className={`border-2 border-ink px-3 py-1.5 text-xs font-bold uppercase tracking-wide shadow-[3px_3px_0_#151513] ${
+            counts ? 'bg-ink text-paper' : 'bg-paper text-ink'
+          }`}
+        >
+          {counts ? `Quest #${questId}: this win can be minted` : 'Practice fight: wins do not mint'}
+        </span>
+        <button
+          type="button"
+          className="btn-secondary !min-h-9 !px-3 !py-1.5 text-xs"
+          onClick={toggleSound}
+          aria-pressed={!muted}
+        >
+          {muted ? 'Sound off' : 'Sound on'}
+        </button>
+      </PageHeader>
 
       <div className="hud-panel p-2">
         {canvasError ? (
-          <p className="p-6 text-rose-200">{canvasError}</p>
+          <p className="p-6 text-sm font-bold">{canvasError}</p>
         ) : (
           <canvas
             ref={canvasRef}
-            className="block h-auto w-full touch-none rounded-xl"
+            className="block h-auto w-full touch-none border-2 border-ink bg-night"
             style={{ aspectRatio: '16 / 9' }}
             role="img"
             aria-label="Battle scene. Your ship on the left, the Realm Warden on the right."
@@ -276,7 +271,7 @@ export function BossPage() {
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
-              className="btn-secondary touch-none select-none !min-h-14 text-lg"
+              className="btn-secondary touch-none !min-h-14 text-lg select-none"
               onPointerDown={() => hold('up', true)}
               onPointerUp={() => hold('up', false)}
               onPointerLeave={() => hold('up', false)}
@@ -286,7 +281,7 @@ export function BossPage() {
             </button>
             <button
               type="button"
-              className="btn-secondary touch-none select-none !min-h-14 text-lg"
+              className="btn-secondary touch-none !min-h-14 text-lg select-none"
               onPointerDown={() => hold('down', true)}
               onPointerUp={() => hold('down', false)}
               onPointerLeave={() => hold('down', false)}
@@ -295,43 +290,43 @@ export function BossPage() {
               Move down ▼
             </button>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <button
               type="button"
-              className="rounded-2xl border border-cyan-400/40 bg-gradient-to-b from-cyan-500/30 to-cyan-900/30 px-3 py-3 text-left transition hover:border-cyan-300 disabled:opacity-50"
+              className="border-2 border-ink bg-paper px-3 py-3 text-left shadow-[4px_4px_0_#151513] transition-colors enabled:hover:bg-ink enabled:hover:text-paper disabled:opacity-50"
               onClick={() => fire(FIRE_LIGHT)}
             >
-              <span className="block text-lg font-black text-cyan-50">Light</span>
-              <span className="block text-xs text-cyan-100/80">
+              <span className="block font-pixel text-2xl leading-none font-bold uppercase">Light</span>
+              <span className="mt-1 block text-xs">
                 5 damage · +2 points · {LIGHT_RECOIL * TICK_MS / 1000}s recoil
               </span>
-              <kbd className="mt-1 inline-block rounded border border-white/20 px-1.5 text-xs text-cyan-100">J</kbd>
+              <kbd className="mt-1 inline-block border border-current px-1.5 text-[11px] font-bold">J</kbd>
             </button>
             <button
               type="button"
-              className="rounded-2xl border border-amber-400/40 bg-gradient-to-b from-amber-500/30 to-amber-900/30 px-3 py-3 text-left transition hover:border-amber-300 disabled:opacity-50"
+              className="border-2 border-ink bg-ink px-3 py-3 text-left text-paper shadow-[4px_4px_0_#a5a59d] transition-colors enabled:hover:bg-paper enabled:hover:text-ink disabled:opacity-50"
               onClick={() => fire(FIRE_HEAVY)}
             >
-              <span className="block text-lg font-black text-amber-50">Heavy</span>
-              <span className="block text-xs text-amber-100/80">
+              <span className="block font-pixel text-2xl leading-none font-bold uppercase">Heavy</span>
+              <span className="mt-1 block text-xs">
                 15 damage · +5 points · {HEAVY_RECOIL * TICK_MS / 1000}s recoil
               </span>
-              <kbd className="mt-1 inline-block rounded border border-white/20 px-1.5 text-xs text-amber-100">K</kbd>
+              <kbd className="mt-1 inline-block border border-current px-1.5 text-[11px] font-bold">K</kbd>
             </button>
             <button
               type="button"
               disabled={!specialReady}
-              className="rounded-2xl border border-fuchsia-400/40 bg-gradient-to-b from-fuchsia-500/30 to-fuchsia-900/30 px-3 py-3 text-left transition hover:border-fuchsia-300 disabled:cursor-not-allowed disabled:opacity-40"
+              className="border-2 border-dashed border-ink bg-paper px-3 py-3 text-left shadow-[4px_4px_0_#151513] transition-colors enabled:hover:bg-ink enabled:hover:text-paper disabled:cursor-not-allowed disabled:opacity-40"
               onClick={() => fire(FIRE_SPECIAL)}
             >
-              <span className="block text-lg font-black text-fuchsia-50">Special</span>
-              <span className="block text-xs text-fuchsia-100/80">
+              <span className="block font-pixel text-2xl leading-none font-bold uppercase">Special</span>
+              <span className="mt-1 block text-xs">
                 50 damage · costs {SPECIAL_COST} points · {SPECIAL_RECOIL * TICK_MS / 1000}s recoil
               </span>
-              <kbd className="mt-1 inline-block rounded border border-white/20 px-1.5 text-xs text-fuchsia-100">L</kbd>
+              <kbd className="mt-1 inline-block border border-current px-1.5 text-[11px] font-bold">L</kbd>
             </button>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs leading-relaxed text-ink/75">
             Use W / S or the arrow keys (or the buttons on a phone) to move up and down. Dodge bullets,
             not every shot can land: watch your recoil bar before you fire again.
           </p>
@@ -339,25 +334,25 @@ export function BossPage() {
       )}
 
       {phase === 'won' && (
-        <div className="space-y-3 rounded-2xl border border-emerald-500/40 bg-emerald-950/30 p-4">
-          <p className="text-lg font-bold text-emerald-100">
+        <div className="card space-y-3">
+          <p className="font-pixel text-2xl leading-none font-bold uppercase">
             Warden down in {seconds}s of fight ({moves.length} ticks).
           </p>
           {counts && questId ? (
             <>
-              <p className="text-sm text-emerald-100/80">
+              <p className="text-sm">
                 Claim it: the contract replays your moves and mints the item only if they win.
               </p>
               <ClaimButton questId={questId} moves={moves} />
             </>
           ) : (
-            <p className="text-sm text-amber-100">
+            <p className="border-2 border-dashed border-ink p-3 text-sm">
               That was a practice fight. To mint a win, use Play now or connect a wallet, and run
               the site with deployed contracts. Your moves then get replayed on-chain.
             </p>
           )}
           <div className="flex flex-wrap gap-3">
-            <button type="button" className="btn-secondary" onClick={restart}>
+            <button type="button" className="btn-primary" onClick={restart}>
               Fight again
             </button>
             {!counts && (
@@ -373,16 +368,16 @@ export function BossPage() {
       )}
 
       {phase === 'lost' && (
-        <div className="space-y-3 border-2 border-white/50 bg-black/85 p-4">
+        <div className="card space-y-3">
           <img
             src="/art/game-over.jpg"
             alt="Game over"
             className="rpg-frame h-auto w-44 max-w-full"
           />
-          <p className="text-lg font-bold text-rose-100">
+          <p className="font-pixel text-2xl leading-none font-bold uppercase">
             {hud.playerHp <= 0 ? 'You fell. Nothing can be minted.' : 'Time ran out. The Warden still stands.'}
           </p>
-          <p className="text-sm text-rose-100/80">
+          <p className="text-sm">
             Tip: the boss moves up and down. Line up with it before you fire, and keep moving to dodge
             red heavy shots that travel slower.
           </p>
@@ -405,17 +400,19 @@ export function BossPage() {
 
 function Stat({ label, value, tone }: { label: string; value: string; tone: string }) {
   const tones: Record<string, string> = {
-    sky: 'border-sky-500/30 text-sky-100',
-    rose: 'border-rose-500/30 text-rose-100',
-    violet: 'border-fuchsia-500/40 text-fuchsia-100',
-    amber: 'border-amber-500/30 text-amber-100',
-    emerald: 'border-emerald-500/30 text-emerald-100',
-    slate: 'border-slate-600/40 text-slate-200',
+    sky: 'bg-paper text-ink',
+    rose: 'bg-paper text-ink',
+    violet: 'bg-ink text-paper',
+    amber: 'bg-paper text-ink',
+    emerald: 'bg-paper text-ink',
+    slate: 'bg-paper text-ink',
   };
   return (
-    <div className={`rounded-xl border bg-slate-950/40 px-3 py-2 ${tones[tone] ?? tones.slate}`}>
-      <span className="block text-xs uppercase tracking-wide text-slate-400">{label}</span>
-      <span className="block text-lg font-bold">{value}</span>
+    <div
+      className={`border-2 border-ink px-3 py-2 shadow-[3px_3px_0_#151513] ${tones[tone] ?? tones.slate}`}
+    >
+      <span className="label block">{label}</span>
+      <span className="block font-pixel text-2xl leading-none font-bold">{value}</span>
     </div>
   );
 }

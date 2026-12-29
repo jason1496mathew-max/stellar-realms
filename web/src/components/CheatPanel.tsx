@@ -41,9 +41,9 @@ export function CheatPanel({ questId, badMoves, description }: CheatPanelProps) 
   }
 
   return (
-    <div className="card space-y-3 border-slate-800">
-      <h2 className="text-lg font-semibold">Try to cheat</h2>
-      <p className="text-sm text-slate-300">{description}</p>
+    <div className="card space-y-3">
+      <h2 className="font-pixel text-2xl leading-none font-bold uppercase">Try to cheat</h2>
+      <p className="text-sm">{description}</p>
       <button
         type="button"
         className="btn-danger w-full"
@@ -52,13 +52,15 @@ export function CheatPanel({ questId, badMoves, description }: CheatPanelProps) 
       >
         {busy ? 'Simulating...' : 'Send these moves to the contract'}
       </button>
-      {!address && <p className="text-xs text-slate-500">Start a demo account or connect a wallet.</p>}
+      {!address && (
+        <p className="text-xs font-bold uppercase tracking-wide">
+          Start a demo account or connect a wallet.
+        </p>
+      )}
       {message && (
         <p
-          className={`rounded-xl border p-3 text-sm ${
-            failed
-              ? 'border-rose-700 bg-rose-950/40 text-rose-200'
-              : 'border-emerald-800 bg-emerald-950/30 text-emerald-200'
+          className={`border-2 border-ink p-3 text-sm ${
+            failed ? 'bg-night text-paper' : 'bg-paper text-ink'
           }`}
         >
           {message}
