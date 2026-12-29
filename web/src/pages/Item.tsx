@@ -11,9 +11,11 @@ import {
 } from '../config.ts';
 import {
   RUNES,
+  TICK_MS,
   computeSeed,
   puzzleTarget,
   puzzleWin,
+  replaySteps,
   runeValues,
   simulateBoss,
 } from '../rules/index.ts';
@@ -91,6 +93,7 @@ export function ItemPage() {
   const isBoss = BOSS_RULES_ID !== null && item.rules === BOSS_RULES_ID;
   const isPuzzle = PUZZLE_RULES_ID !== null && item.rules === PUZZLE_RULES_ID;
   const bossSim = isBoss ? simulateBoss(seed, item.moves) : null;
+  const replay = isBoss ? replaySteps(seed, item.moves) : [];
   const puzzleSum = isPuzzle
     ? item.moves.reduce((acc, i) => acc + runeValues(seed)[i], 0)
     : 0;
@@ -155,21 +158,25 @@ export function ItemPage() {
       <div className="card">
         <h2 className="mb-2 text-lg font-semibold">Replay</h2>
         {bossSim && (
-          <p className="mb-3 text-sm text-slate-300">
-            {bossSim.won
-              ? `The rules replay the fight: the boss fell in ${bossSim.steps.length} turns with ${bossSim.playerHp} HP left.`
-              : 'The rules do not replay as a win. This is a bug; please report it.'}
-          </p>
+          <div className="mb-3 space-y-1 text-sm text-slate-300">
+            <p>
+              {bossSim.won
+                ? `The rules replay the fight: the boss fell after ${(bossSim.ticks * TICK_MS / 1000).toFixed(1)}s with ${bossSim.playerHp} HP left.`
+                : 'The rules do not replay as a win. This is a bug; please report it.'}
+            </p>
+            <p className="text-xs text-slate-400">
+              Shots: {bossSim.shots.light} light, {bossSim.shots.heavy} heavy, {bossSim.shots.special} special.
+              Hits: {bossSim.hits.light} light, {bossSim.hits.heavy} heavy, {bossSim.hits.special} special.
+            </p>
+          </div>
         )}
-        {bossSim && (
-          <ol className="space-y-1 text-sm text-slate-300">
-            {bossSim.steps.map((step) => (
-              <li key={step.turn} className="flex gap-2">
-                <span className="w-12 shrink-0 font-mono text-slate-500">T{step.turn + 1}</span>
-                <span className="w-16 shrink-0">
-                  {step.move === 0 ? 'Attack' : 'Block'}
-                </span>
-                <span>{step.note}</span>
+        {replay.length > 0 && (
+          <ol className="max-h-80 space-y-1 overflow-y-auto text-sm text-slate-300">
+            {replay.map((step) => (
+              <li key={step.tick} className="flex gap-2">
+                <span className="w-16 shrink-0 font-mono text-slate-500">T{step.tick}</span>
+                <span className="w-20 shrink-0 font-mono text-xs text-slate-400">{step.action}</span>
+                <span>{step.text}</span>
               </li>
             ))}
           </ol>

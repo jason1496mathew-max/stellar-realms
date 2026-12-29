@@ -44,40 +44,12 @@ fn vec_to_std(v: &Vec<u32>) -> std::vec::Vec<u32> {
     out
 }
 
-/// Greedy fair strategy: block every Heavy, attack otherwise; stops at victory.
+/// Winning trace for a seed, built by the solver bot in the boss rules crate.
 fn boss_winning_moves(seed: &[u8; 32]) -> std::vec::Vec<u32> {
-    let mut moves = std::vec::Vec::new();
-    for turn in 0..14usize {
-        moves.push(if boss_rules::is_heavy(seed, turn) {
-            1
-        } else {
-            0
-        });
-        if boss_rules::boss_win(seed, &moves) {
-            return moves;
-        }
-    }
-    panic!("no winning strategy found");
-}
-
-/// Find a winning boss list of exactly 14 moves (7 attacks, last move is an attack).
-fn find_14_move_win(seed: &[u8; 32]) -> Option<std::vec::Vec<u32>> {
-    for mask in 0u32..(1 << 13) {
-        if mask.count_ones() != 6 {
-            continue;
-        }
-        let mut moves = [1u32; 14];
-        for (i, slot) in moves.iter_mut().enumerate().take(13) {
-            if mask & (1 << i) != 0 {
-                *slot = 0;
-            }
-        }
-        moves[13] = 0;
-        if boss_rules::boss_win(seed, &moves) {
-            return Some(moves.to_vec());
-        }
-    }
-    None
+    let mut buf = [0u32; boss_rules::MAX_TICKS];
+    let len = boss_rules::solver_moves(seed, &mut buf);
+    assert!(len > 0, "no winning boss trace found");
+    buf[..len].to_vec()
 }
 
 fn register_boss_quest(env: &Env, client: &RegistryClient, creator: &Address) -> (u32, Address) {
@@ -232,7 +204,7 @@ fn winning_boss_claim_mints_item() {
 
     let seed = boss_rules::compute_seed(&env, &player, quest_id);
     let moves = boss_winning_moves(&seed);
-    assert!(moves.len() <= 11);
+    assert!(moves.len() <= boss_rules::MAX_TICKS);
     let moves_vec = to_vec32(&env, &moves);
 
     let item_id = client.claim(&player, &quest_id, &moves_vec);
@@ -278,23 +250,23 @@ fn losing_empty_oversized_unknown_unfinished_and_after_victory_moves_are_rejecte
     let seed = boss_rules::compute_seed(&env, &player, quest_id);
     let win = boss_winning_moves(&seed);
 
-    // Losing: attack every turn.
-    let losing = to_vec32(&env, &[0u32; 14]);
+    // Losing: idle for the whole time limit.
+    let losing = to_vec32(&env, &[0u32; boss_rules::MAX_TICKS]);
     assert_invalid(client.try_claim(&player, &quest_id, &losing));
 
     // Empty.
     assert_invalid(client.try_claim(&player, &quest_id, &Vec::new(&env)));
 
-    // Oversized: 15 moves.
+    // Oversized: one move more than the limit.
     let mut big = Vec::new(&env);
-    for _ in 0..15 {
+    for _ in 0..=boss_rules::MAX_TICKS {
         big.push_back(0u32);
     }
     assert_invalid(client.try_claim(&player, &quest_id, &big));
 
     // Unknown move value.
     let mut unknown = Vec::new(&env);
-    unknown.push_back(7u32);
+    unknown.push_back(boss_rules::ACTION_COUNT);
     assert_invalid(client.try_claim(&player, &quest_id, &unknown));
 
     // Unfinished: winning list without its last move.
@@ -498,7 +470,7 @@ fn failed_attempts_are_unlimited_and_spend_no_xlm() {
 
     // The player has no XLM and can still try as many times as they like.
     assert_eq!(balance(&env, &token, &player), 0);
-    let losing = to_vec32(&env, &[0u32; 14]);
+    let losing = to_vec32(&env, &[0u32; boss_rules::MAX_TICKS]);
     for _ in 0..20 {
         assert_invalid(client.try_claim(&player, &quest_id, &losing));
     }
@@ -890,28 +862,29 @@ fn list_and_cancel_validation() {
 }
 
 // ---------------------------------------------------------------------------
-// cost of a 14-move claim
+// cost of a full boss claim
 // ---------------------------------------------------------------------------
 
 #[test]
-fn measure_cpu_and_memory_of_14_move_claim() {
+fn measure_cpu_and_memory_of_winning_claim() {
     let env = Env::default();
     let (_admin, _token, _registry, client) = setup(&env);
     let creator = Address::generate(&env);
     let player = Address::generate(&env);
     let (quest_id, _rules) = register_boss_quest(&env, &client, &creator);
     let seed = boss_rules::compute_seed(&env, &player, quest_id);
-    let moves14 = find_14_move_win(&seed).expect("a 14-move win exists");
-    assert_eq!(moves14.len(), 14);
-    assert!(boss_rules::boss_win(&seed, &moves14));
+    let moves = boss_winning_moves(&seed);
+    assert!(moves.len() <= boss_rules::MAX_TICKS);
+    assert!(boss_rules::boss_win(&seed, &moves));
 
     let mut budget = env.cost_estimate().budget();
     budget.reset_tracker();
-    let item_id = client.claim(&player, &quest_id, &to_vec32(&env, &moves14));
+    let item_id = client.claim(&player, &quest_id, &to_vec32(&env, &moves));
     let cpu = env.cost_estimate().budget().cpu_instruction_cost();
     let mem = env.cost_estimate().budget().memory_bytes_cost();
     std::println!(
-        "14-move claim cost: CPU {} instructions, memory {} bytes (item {})",
+        "{}-tick boss claim cost: CPU {} instructions, memory {} bytes (item {})",
+        moves.len(),
         cpu,
         mem,
         item_id

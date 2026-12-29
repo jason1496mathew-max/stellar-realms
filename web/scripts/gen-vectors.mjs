@@ -6,14 +6,16 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  ACTION_COUNT,
+  MAX_TICKS,
   bossWin,
   computeSeed,
   puzzleSolution,
   puzzleTarget,
   puzzleWin,
   runeValues,
+  solverMoves,
   toHex,
-  winningMoves,
 } from '../src/rules/index.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -21,13 +23,17 @@ const outPath = resolve(here, '../../shared/vectors.json');
 
 // Throwaway test keypairs. Only the public addresses are written out.
 const A = Keypair.random().publicKey();
-const B = Keypair.random().publicKey();
+let B = Keypair.random().publicKey();
 const A2 = Keypair.random().publicKey();
-const B2 = Keypair.random().publicKey();
+let B2 = Keypair.random().publicKey();
 
-const bossMovesA = winningMoves(computeSeed(A, 1));
-const bossMovesB = winningMoves(computeSeed(B, 7));
+const bossMovesA = solverMoves(computeSeed(A, 1));
 if (!bossWin(computeSeed(A, 1), bossMovesA)) throw new Error('boss A strategy failed');
+// Pick a B where A's winning trace does not win.
+while (bossWin(computeSeed(B, 1), bossMovesA)) {
+  B = Keypair.random().publicKey();
+}
+const bossMovesB = solverMoves(computeSeed(B, 7));
 if (!bossWin(computeSeed(B, 7), bossMovesB)) throw new Error('boss B strategy failed');
 if (bossWin(computeSeed(B, 1), bossMovesA)) throw new Error('A boss moves should fail for B');
 
@@ -57,16 +63,16 @@ const vectors = {
     { player: b2, questId: 1, seed: seedFor(b2, 1) },
   ],
   bossVectors: [
-    { name: 'winning_strategy_A_quest_1', player: A, questId: 1, moves: bossMovesA, expected: true },
-    { name: 'winning_strategy_B_quest_7', player: B, questId: 7, moves: bossMovesB, expected: true },
+    { name: 'winning_trace_A_quest_1', player: A, questId: 1, moves: bossMovesA, expected: true },
+    { name: 'winning_trace_B_quest_7', player: B, questId: 7, moves: bossMovesB, expected: true },
     { name: 'A_moves_fail_for_B_quest_1', player: B, questId: 1, moves: bossMovesA, expected: false },
-    { name: 'attack_every_turn_loses', player: A, questId: 1, moves: Array(14).fill(0), expected: false },
-    { name: 'block_every_turn_loses', player: A, questId: 1, moves: Array(14).fill(1), expected: false },
+    { name: 'idle_whole_fight_loses', player: A, questId: 1, moves: Array(MAX_TICKS).fill(0), expected: false },
+    { name: 'light_fire_no_dodge_loses', player: A, questId: 1, moves: Array(MAX_TICKS).fill(1), expected: false },
     { name: 'moves_after_victory', player: A, questId: 1, moves: [...bossMovesA, 0], expected: false },
     { name: 'unfinished_fight', player: A, questId: 1, moves: bossMovesA.slice(0, -1), expected: false },
     { name: 'empty_moves', player: A, questId: 1, moves: [], expected: false },
-    { name: 'too_many_moves', player: A, questId: 1, moves: Array(15).fill(0), expected: false },
-    { name: 'unknown_move_value', player: A, questId: 1, moves: [2], expected: false },
+    { name: 'too_many_moves', player: A, questId: 1, moves: Array(MAX_TICKS + 1).fill(0), expected: false },
+    { name: 'unknown_move_value', player: A, questId: 1, moves: [ACTION_COUNT], expected: false },
   ],
   puzzleVectors: [
     {

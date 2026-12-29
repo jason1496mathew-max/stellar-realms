@@ -28,9 +28,13 @@ everyone else.
 
 ## Games
 
-- **Boss fight** (`/boss`): read the boss intent, attack or block, win in 14
-  turns or fewer. Animated Canvas scene, keyboard controls (A/1 attack,
-  B/2 block) and a sound toggle.
+- **Boss fight** (`/boss`): a real-time duel. Move up and down, dodge the
+  Warden's shots, and fire light (5 damage, 2 points, 1 s recoil), heavy
+  (15 damage, 5 points, 3 s recoil) or special (50 damage, costs 30 points).
+  Both ships shoot at the same time. The fight runs at 20 ticks per second and
+  every action is recorded, so the contract can replay the exact fight.
+  Keyboard: W/S or arrows to move, J/K/L (or 1/2/3) to fire. Touch buttons on
+  a phone. Animated Canvas scene and a sound toggle.
 - **Rune Sum** (`/puzzle`): pick runes that add up to the target.
 - **Galaxy map** (`/`): the hub. Four planets open the existing routes.
 - **Explorer** (`/explore`): a full-screen 2D galaxy map. Fly with WASD, arrow
@@ -201,9 +205,10 @@ run on every push in `.github/workflows/ci.yml`.
 
 1. Open the site. Press **Play now** in the header. The site makes a browser
    keypair, funds it with Friendbot and shows the XLM balance.
-2. Pick the boss planet, read the intent, attack or block, and win. Press
-   **Claim item**, sign nothing (the demo key signs), wait for
-   "Confirmed on testnet", then open item #1.
+2. Pick the boss planet and win the real-time fight: dodge the Warden's shots
+   and hit it with light, heavy and special shots. Press **Claim item**, sign
+   nothing (the demo key signs), wait for "Confirmed on testnet", then open
+   item #1.
 3. Open the item page. It replays the winning moves and shows the explorer
    links. It needs no wallet.
 4. Back on the boss page, use **Try to cheat**. The contract rejects the losing

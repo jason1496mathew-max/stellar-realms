@@ -1,19 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import vectors from '../../../shared/vectors.json';
 import {
-  ATTACK,
-  BLOCK,
-  MAX_MOVES,
+  ACTION_COUNT,
+  BOSS_HP,
+  FIRE_LIGHT,
+  FIRE_SPECIAL,
+  LIGHT_RECOIL,
+  MAX_TICKS,
+  PLAYER_HP,
+  bossShot,
   bossWin,
   computeSeed,
-  isHeavy,
+  newFight,
   puzzleSolution,
   puzzleTarget,
   puzzleWin,
   runeValues,
   simulateBoss,
+  solverMoves,
+  stepFight,
   toHex,
-  winningMoves,
+  type FightState,
 } from './index.ts';
 
 function seedForPattern(pattern: number): Uint8Array {
@@ -44,6 +51,10 @@ function pseudoSeeds(count: number): Uint8Array[] {
   return out;
 }
 
+function runTick(state: FightState, action: number): void {
+  stepFight(state, action);
+}
+
 describe('seed', () => {
   it('matches shared seed vectors (same bytes as Rust)', () => {
     for (const v of vectors.seedVectors) {
@@ -60,80 +71,98 @@ describe('boss rules', () => {
     }
   });
 
-  it('block every Heavy, attack otherwise wins within 11 turns on all 243 patterns', () => {
+  it('solver wins on all 243 small patterns', () => {
     for (const seed of patterns) {
-      const moves = winningMoves(seed);
-      expect(moves.length).toBeLessThanOrEqual(11);
+      const moves = solverMoves(seed);
+      expect(moves.length).toBeLessThanOrEqual(MAX_TICKS);
       expect(bossWin(seed, moves)).toBe(true);
-    }
-  });
-
-  it('attacking every turn always loses', () => {
-    const allAttack = Array(MAX_MOVES).fill(ATTACK);
-    for (const seed of patterns) {
-      expect(bossWin(seed, allAttack)).toBe(false);
-      for (let len = 1; len <= MAX_MOVES; len++) {
-        expect(bossWin(seed, allAttack.slice(0, len))).toBe(false);
-      }
-    }
-  });
-
-  it('blocking every turn never wins', () => {
-    const allBlock = Array(MAX_MOVES).fill(BLOCK);
-    for (const seed of patterns) expect(bossWin(seed, allBlock)).toBe(false);
-  });
-
-  it('no single move list wins on all 243 patterns', () => {
-    for (let len = 7; len <= MAX_MOVES; len++) {
-      const first = len - 1;
-      for (let mask = 0; mask < 1 << first; mask++) {
-        let bits = 0;
-        for (let i = 0; i < first; i++) if (mask & (1 << i)) bits++;
-        if (bits !== 6) continue;
-        const moves = Array(len).fill(BLOCK);
-        for (let i = 0; i < first; i++) if (mask & (1 << i)) moves[i] = ATTACK;
-        moves[len - 1] = ATTACK;
-        expect(patterns.every((seed) => bossWin(seed, moves))).toBe(false);
-      }
-    }
-  });
-
-  it('rejects bad inputs without throwing', () => {
-    const seed = patterns[0];
-    expect(bossWin(seed, [])).toBe(false);
-    expect(bossWin(seed, Array(15).fill(ATTACK))).toBe(false);
-    expect(bossWin(seed, [2])).toBe(false);
-    expect(bossWin(seed, [ATTACK])).toBe(false);
-  });
-
-  it('simulation agrees with the rules and stops at victory', () => {
-    for (const seed of patterns.slice(0, 30)) {
-      const moves = winningMoves(seed);
       const sim = simulateBoss(seed, moves);
       expect(sim.won).toBe(true);
       expect(sim.bossHp).toBe(0);
       expect(sim.playerHp).toBeGreaterThan(0);
-      expect(sim.steps.length).toBe(moves.length);
-      const last = sim.steps[sim.steps.length - 1];
-      expect(last.bossHpAfter).toBe(0);
-
-      const bad = simulateBoss(seed, Array(14).fill(ATTACK));
-      expect(bad.won).toBe(false);
-      expect(bad.lost).toBe(true);
-      expect(bad.playerHp).toBe(0);
+      expect(sim.ticks).toBe(moves.length);
     }
   });
 
-  it('heavy pattern uses seed[group] % 3 in each group of 3', () => {
+  it('solver wins on pseudo-random seeds', () => {
+    for (const seed of pseudoSeeds(60)) {
+      const moves = solverMoves(seed);
+      expect(bossWin(seed, moves)).toBe(true);
+    }
+  });
+
+  it('idling and firing light without dodging always lose', () => {
+    for (const seed of pseudoSeeds(20)) {
+      expect(bossWin(seed, Array(MAX_TICKS).fill(0))).toBe(false);
+      expect(bossWin(seed, Array(MAX_TICKS).fill(1))).toBe(false);
+    }
+  });
+
+  it('a winning trace for one seed fails for another', () => {
+    const a = seedForPattern(0);
+    const b = new Uint8Array(a);
+    b[0] = 1; // The boss starts moving the other way.
+    const moves = solverMoves(a);
+    expect(bossWin(a, moves)).toBe(true);
+    expect(bossWin(b, moves)).toBe(false);
+  });
+
+  it('special needs 30 points and recoil blocks fire', () => {
     const seed = new Uint8Array(32);
-    seed[0] = 2; // group 0 heavy on turn 2
-    seed[1] = 4; // 4 % 3 = 1 -> group 1 heavy on turn 4
-    expect(isHeavy(seed, 0)).toBe(false);
-    expect(isHeavy(seed, 1)).toBe(false);
-    expect(isHeavy(seed, 2)).toBe(true);
-    expect(isHeavy(seed, 3)).toBe(false);
-    expect(isHeavy(seed, 4)).toBe(true);
-    expect(isHeavy(seed, 5)).toBe(false);
+    const state = newFight(seed);
+    runTick(state, FIRE_SPECIAL);
+    expect(state.events.some((e) => e.type === 'playerFire')).toBe(false);
+    expect(state.points).toBe(0);
+    expect(state.recoil).toBe(0);
+    expect(state.playerBullets.length).toBe(0);
+
+    const s2 = newFight(seed);
+    runTick(s2, FIRE_LIGHT);
+    expect(s2.recoil).toBe(LIGHT_RECOIL);
+    expect(s2.playerBullets.length).toBe(1);
+    for (let i = 0; i < LIGHT_RECOIL - 1; i++) {
+      runTick(s2, FIRE_LIGHT);
+      expect(s2.events.some((e) => e.type === 'playerFire')).toBe(false);
+    }
+    runTick(s2, FIRE_LIGHT);
+    expect(s2.events.some((e) => e.type === 'playerFire')).toBe(true);
+  });
+
+  it('boss shot schedule uses the seed phases and heavy wins on a tie', () => {
+    expect(bossShot(0, 0, 0)).toBe(2);
+    expect(bossShot(0, 0, 36)).toBe(1);
+    expect(bossShot(0, 0, 100)).toBe(2);
+    expect(bossShot(10, 20, 26)).toBe(1);
+    expect(bossShot(10, 20, 80)).toBe(2);
+    expect(bossShot(10, 20, 27)).toBe(0);
+  });
+
+  it('rejects bad inputs without throwing', () => {
+    const seed = patterns[0];
+    const win = solverMoves(seed);
+    expect(bossWin(seed, [])).toBe(false);
+    expect(bossWin(seed, Array(MAX_TICKS + 1).fill(0))).toBe(false);
+    expect(bossWin(seed, [ACTION_COUNT])).toBe(false);
+    expect(bossWin(seed, [-1])).toBe(false);
+    expect(bossWin(seed, win.slice(0, -1))).toBe(false);
+    expect(bossWin(seed, [...win, 0])).toBe(false);
+    expect(bossWin(seed, win)).toBe(true);
+  });
+
+  it('simulation agrees with the rules and starts at full health', () => {
+    const seed = patterns[3];
+    expect(newFight(seed).playerHp).toBe(PLAYER_HP);
+    expect(newFight(seed).bossHp).toBe(BOSS_HP);
+    const moves = solverMoves(seed);
+    const sim = simulateBoss(seed, moves);
+    expect(sim.won).toBe(true);
+    expect(sim.lost).toBe(false);
+    expect(sim.bossHp).toBe(0);
+    expect(sim.ticks).toBe(moves.length);
+
+    const bad = simulateBoss(seed, Array(MAX_TICKS).fill(0));
+    expect(bad.won).toBe(false);
+    expect(bad.lost).toBe(true);
   });
 });
 
