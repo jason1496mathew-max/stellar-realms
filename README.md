@@ -31,7 +31,8 @@ everyone else.
 - **Boss fight** (`/boss`): a real-time duel. Move up and down, dodge the
   Warden's shots, and fire light (5 damage, 2 points, 1 s recoil), heavy
   (15 damage, 5 points, 3 s recoil) or special (50 damage, costs 30 points).
-  Both ships shoot at the same time. The fight runs at 20 ticks per second and
+  Both ships shoot at the same time. The Warden has 350 hull and you have
+  120 seconds to break it. The fight runs at 20 ticks per second and
   every action is recorded, so the contract can replay the exact fight.
   Keyboard: W/S or arrows to move, J/K/L (or 1/2/3) to fire. Touch buttons on
   a phone. Animated Canvas scene and a sound toggle.

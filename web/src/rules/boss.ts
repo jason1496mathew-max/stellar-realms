@@ -13,8 +13,8 @@
 
 export const TICK_MS = 50;
 export const TICKS_PER_SECOND = 20;
-/** 60 seconds at 20 ticks per second. */
-export const MAX_TICKS = 1200;
+/** 120 seconds at 20 ticks per second. */
+export const MAX_TICKS = 2400;
 
 // Arena geometry in canvas units (960 x 540).
 export const ARENA_TOP = 40;
@@ -29,7 +29,7 @@ export const BOSS_START_Y = 270;
 export const BOSS_SPEED = 4;
 
 export const PLAYER_HP = 100;
-export const BOSS_HP = 100;
+export const BOSS_HP = 350;
 
 export const DIR_STAY = 0;
 export const DIR_UP = 1;

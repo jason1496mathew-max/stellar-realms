@@ -14,7 +14,8 @@ use soroban_sdk::{contract, contractimpl, Address, Bytes, Env, Vec};
 ///   direction: 0 stay, 1 up, 2 down
 ///   fire:      0 none, 1 light, 2 heavy, 3 special
 
-pub const MAX_TICKS: usize = 1200;
+/// 120 seconds at 20 ticks per second.
+pub const MAX_TICKS: usize = 2400;
 
 pub const ARENA_TOP: i32 = 40;
 pub const ARENA_BOTTOM: i32 = 500;
@@ -28,7 +29,7 @@ pub const BOSS_START_Y: i32 = 270;
 pub const BOSS_SPEED: i32 = 4;
 
 pub const PLAYER_HP: i32 = 100;
-pub const BOSS_HP: i32 = 100;
+pub const BOSS_HP: i32 = 350;
 
 pub const DIR_STAY: u32 = 0;
 pub const DIR_UP: u32 = 1;

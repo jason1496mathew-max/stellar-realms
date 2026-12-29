@@ -71,7 +71,7 @@ export const DESTINATIONS: readonly Destination[] = [
     name: 'Ember Prime',
     tag: 'Boss Fight',
     description:
-      'A burning world where the Realm Warden waits. Read its intent, then attack or block to win.',
+      'A burning world where the Realm Warden waits. Dodge its shots and break its hull to win.',
     hint: 'To fight the boss, go to Ember Prime.',
     route: '/boss',
     kind: 'planet',
