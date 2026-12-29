@@ -214,7 +214,12 @@ export function MarketPage() {
   const isOwner = item !== null && address !== null && item.owner === address;
 
   return (
-    <div className="space-y-4">
+    <div className="relative isolate space-y-4">
+      <div
+        aria-hidden
+        className="rpg-backdrop"
+        style={{ backgroundImage: "url('/art/terminal.jpg')" }}
+      />
       <div className="flex items-baseline justify-between">
         <h1 className="text-2xl font-bold">Market</h1>
         <span className="text-sm text-slate-400">Prices are in testnet XLM</span>

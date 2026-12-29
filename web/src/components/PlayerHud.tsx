@@ -33,14 +33,13 @@ export function PlayerHud({ ownedCount, ownedStatus }: PlayerHudProps) {
         <div className="flex min-w-0 items-center gap-3">
           <div
             aria-hidden
-            className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-cyan-300/40 bg-gradient-to-br from-cyan-500/25 via-indigo-500/25 to-fuchsia-500/25 shadow-[0_0_26px_rgba(34,211,238,0.3)]"
+            className="relative flex h-14 w-14 shrink-0 items-center justify-center"
           >
-            <svg viewBox="0 0 48 48" className="h-10 w-10">
-              <circle cx="24" cy="17" r="8" fill="rgba(224,242,254,0.92)" />
-              <rect x="15" y="14" width="18" height="8" rx="4" fill="rgba(8,47,73,0.95)" />
-              <path d="M10 43c2-10 8-14 14-14s12 4 14 14" fill="rgba(103,232,249,0.55)" />
-            </svg>
-            <span className="absolute -inset-1 -z-10 rounded-full border border-cyan-300/20" />
+            <img
+              src="/art/pilot.jpg"
+              alt=""
+              className="rpg-frame h-14 w-14 object-cover"
+            />
           </div>
           <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-cyan-300/80">

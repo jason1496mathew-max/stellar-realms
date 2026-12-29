@@ -155,19 +155,19 @@ export class BattleRenderer {
         if (e.kind === 2) this.addShake(4);
         if (e.kind === 3) this.addShake(8);
         const sx = PLAYER_X + 30;
-        this.sparks(sx, e.y, e.kind === 1 ? '#67e8f9' : e.kind === 2 ? '#fbbf24' : '#f0abfc', 10);
+        this.sparks(sx, e.y, e.kind === 1 ? '#ffffff' : e.kind === 2 ? '#bdbdbd' : '#ececec', 10);
       } else if (e.type === 'bossFire') {
         sfx('charge');
       } else if (e.type === 'bossHit') {
         sfx('hit');
         this.flashBoss = 1;
         this.addShake(e.kind === 3 ? 18 : e.kind === 2 ? 10 : 5);
-        this.sparks(BOSS_X, e.y, e.kind === 1 ? '#67e8f9' : e.kind === 2 ? '#fbbf24' : '#f0abfc', 22);
+        this.sparks(BOSS_X, e.y, e.kind === 1 ? '#ffffff' : e.kind === 2 ? '#bdbdbd' : '#ececec', 22);
         this.floaters.push({
           x: BOSS_X - 40,
           y: e.y - 40,
           text: e.points > 0 ? `-${e.damage}  +${e.points}` : `-${e.damage}`,
-          color: e.kind === 1 ? '#67e8f9' : e.kind === 2 ? '#fde68a' : '#f0abfc',
+          color: e.kind === 1 ? '#ffffff' : e.kind === 2 ? '#ffffff' : '#ececec',
           size: e.kind === 3 ? 40 : 30,
           life: 1,
         });
@@ -175,12 +175,12 @@ export class BattleRenderer {
         sfx('hit');
         this.flashPlayer = 1;
         this.addShake(e.kind === 2 ? 18 : 8);
-        this.sparks(PLAYER_X + 10, e.y, e.kind === 2 ? '#ff4d6d' : '#fbbf24', e.kind === 2 ? 30 : 14);
+        this.sparks(PLAYER_X + 10, e.y, e.kind === 2 ? '#ffffff' : '#bdbdbd', e.kind === 2 ? 30 : 14);
         this.floaters.push({
           x: PLAYER_X + 40,
           y: e.y - 40,
           text: `-${e.damage}`,
-          color: '#fb7185',
+          color: '#e0e0e0',
           size: e.kind === 2 ? 38 : 28,
           life: 1,
         });
@@ -197,23 +197,23 @@ export class BattleRenderer {
     for (let i = 0; i < 8; i++) {
       const x = BOSS_X + rnd(-70, 70);
       const y = (this.fight?.bossY ?? 270) + rnd(-60, 60);
-      this.sparks(x, y, i % 2 ? '#fbbf24' : '#fb7185', 20);
-      this.rings.push({ x, y, r: 6, max: rnd(50, 90), life: 0.5, color: '251, 191, 36' });
+      this.sparks(x, y, i % 2 ? '#ffffff' : '#9a9a9a', 20);
+      this.rings.push({ x, y, r: 6, max: rnd(50, 90), life: 0.5, color: '255, 255, 255' });
     }
     this.bossAlive = false;
     this.sparks(BOSS_X, this.fight?.bossY ?? 270, '#ffffff', 50);
     this.addShake(24);
     sfx('win');
-    this.banner = { text: 'WARDEN DEFEATED', color: '#fde68a', age: 0 };
+    this.banner = { text: 'WARDEN DEFEATED', color: '#ffffff', age: 0 };
   }
 
   private explodePlayer(): void {
     sfx('boom');
-    this.sparks(PLAYER_X, this.fight?.playerY ?? 270, '#fb7185', 40);
+    this.sparks(PLAYER_X, this.fight?.playerY ?? 270, '#e0e0e0', 40);
     this.addShake(22);
     this.playerAlive = false;
     sfx('lose');
-    this.banner = { text: 'YOU FELL', color: '#fda4af', age: 0 };
+    this.banner = { text: 'YOU FELL', color: '#ffffff', age: 0 };
   }
 
   private addShake(amount: number): void {
@@ -298,8 +298,8 @@ export class BattleRenderer {
     g.scale(this.dpr, this.dpr);
 
     const sky = g.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#02030c');
-    sky.addColorStop(1, '#14061a');
+    sky.addColorStop(0, '#040404');
+    sky.addColorStop(1, '#111111');
     g.fillStyle = sky;
     g.fillRect(0, 0, W, H);
 
@@ -310,31 +310,31 @@ export class BattleRenderer {
       g.fillStyle = n;
       g.fillRect(0, 0, W, H);
     };
-    nebula(200, 120, 360, 'rgba(76, 29, 149, 0.35)');
-    nebula(820, 90, 300, 'rgba(8, 145, 178, 0.22)');
-    nebula(520, 330, 380, 'rgba(159, 18, 57, 0.2)');
+    nebula(200, 120, 360, 'rgba(255, 255, 255, 0.10)');
+    nebula(820, 90, 300, 'rgba(255, 255, 255, 0.06)');
+    nebula(520, 330, 380, 'rgba(255, 255, 255, 0.07)');
 
     // The burning planet the fight takes place above.
     const cx = 500;
     const cy = 880;
     const r = 470;
     g.save();
-    g.shadowColor = 'rgba(251, 113, 133, 0.9)';
+    g.shadowColor = 'rgba(255, 255, 255, 0.45)';
     g.shadowBlur = 60;
     g.beginPath();
     g.arc(cx, cy, r, 0, Math.PI * 2);
-    g.fillStyle = '#12040a';
+    g.fillStyle = '#0a0a0a';
     g.fill();
     g.restore();
     const surface = g.createRadialGradient(cx, cy - r * 0.9, 20, cx, cy, r);
-    surface.addColorStop(0, '#7f1d3a');
-    surface.addColorStop(0.35, '#3b0d1c');
-    surface.addColorStop(1, '#0d0308');
+    surface.addColorStop(0, '#9a9a9a');
+    surface.addColorStop(0.35, '#3c3c3c');
+    surface.addColorStop(1, '#060606');
     g.beginPath();
     g.arc(cx, cy, r, 0, Math.PI * 2);
     g.fillStyle = surface;
     g.fill();
-    g.strokeStyle = 'rgba(253, 164, 175, 0.9)';
+    g.strokeStyle = 'rgba(255, 255, 255, 0.85)';
     g.lineWidth = 3;
     g.stroke();
     return c;
@@ -371,14 +371,14 @@ export class BattleRenderer {
   private drawStars(ctx: CanvasRenderingContext2D): void {
     for (const s of this.stars) {
       const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(this.time * 1.5 + s.phase));
-      ctx.fillStyle = `rgba(226, 232, 240, ${(a * s.z).toFixed(3)})`;
+      ctx.fillStyle = `rgba(255, 255, 255, ${(a * s.z).toFixed(3)})`;
       ctx.fillRect(s.x, s.y, 1 + s.z, 1 + s.z);
     }
   }
 
   private drawLanes(ctx: CanvasRenderingContext2D): void {
     ctx.save();
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
     ctx.lineWidth = 1;
     ctx.setLineDash([6, 10]);
     ctx.beginPath();
@@ -399,8 +399,8 @@ export class BattleRenderer {
     ctx.globalCompositeOperation = 'lighter';
     const flame = 26 + Math.random() * 14;
     const fg = ctx.createLinearGradient(-30, 0, -30 - flame, 0);
-    fg.addColorStop(0, 'rgba(125, 211, 252, 0.95)');
-    fg.addColorStop(1, 'rgba(14, 165, 233, 0)');
+    fg.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+    fg.addColorStop(1, 'rgba(255, 255, 255, 0)');
     ctx.fillStyle = fg;
     ctx.beginPath();
     ctx.moveTo(-28, -8);
@@ -423,24 +423,24 @@ export class BattleRenderer {
       ctx.closePath();
     };
     const body = ctx.createLinearGradient(-38, 0, 58, 0);
-    body.addColorStop(0, '#0c4a6e');
-    body.addColorStop(0.55, '#38bdf8');
-    body.addColorStop(1, '#f0f9ff');
+    body.addColorStop(0, '#1c1c1c');
+    body.addColorStop(0.55, '#9e9e9e');
+    body.addColorStop(1, '#ffffff');
     hull();
     ctx.fillStyle = body;
     ctx.fill();
     ctx.lineWidth = 3;
-    ctx.strokeStyle = '#bae6fd';
+    ctx.strokeStyle = '#ffffff';
     ctx.stroke();
 
     ctx.beginPath();
     ctx.ellipse(14, 0, 16, 7, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#071526';
+    ctx.fillStyle = '#050505';
     ctx.fill();
 
     if (this.flashPlayer > 0) {
       hull();
-      ctx.fillStyle = `rgba(255, 70, 70, ${(this.flashPlayer * 0.75).toFixed(3)})`;
+      ctx.fillStyle = `rgba(255, 255, 255, ${(this.flashPlayer * 0.75).toFixed(3)})`;
       ctx.fill();
     }
     ctx.restore();
@@ -453,10 +453,10 @@ export class BattleRenderer {
 
     ctx.save();
     ctx.lineCap = 'round';
-    ctx.shadowColor = '#fb7185';
+    ctx.shadowColor = '#ffffff';
     ctx.shadowBlur = 16;
     ctx.rotate(this.time * 0.45);
-    ctx.strokeStyle = '#be123c';
+    ctx.strokeStyle = '#a8a8a8';
     ctx.lineWidth = 8;
     for (let i = 0; i < 3; i++) {
       ctx.beginPath();
@@ -477,21 +477,21 @@ export class BattleRenderer {
       ctx.closePath();
     };
     const core = ctx.createRadialGradient(-14, -14, 6, 0, 0, 78);
-    core.addColorStop(0, '#5b2442');
-    core.addColorStop(1, '#14060f');
+    core.addColorStop(0, '#4a4a4a');
+    core.addColorStop(1, '#0a0a0a');
     hex(76);
     ctx.fillStyle = core;
     ctx.fill();
     ctx.lineWidth = 3;
-    ctx.strokeStyle = '#fb7185';
+    ctx.strokeStyle = '#ffffff';
     ctx.stroke();
 
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const glow = 34 + Math.sin(this.time * 3) * 3;
     const eg = ctx.createRadialGradient(-12, 0, 2, -12, 0, glow);
-    eg.addColorStop(0, 'rgba(244, 114, 182, 0.95)');
-    eg.addColorStop(1, 'rgba(244, 114, 182, 0)');
+    eg.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+    eg.addColorStop(1, 'rgba(255, 255, 255, 0)');
     ctx.fillStyle = eg;
     ctx.beginPath();
     ctx.arc(-12, 0, glow, 0, Math.PI * 2);
@@ -499,7 +499,7 @@ export class BattleRenderer {
     ctx.restore();
     ctx.beginPath();
     ctx.ellipse(-12, 0, 26, 18, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgb(244, 114, 182)';
+    ctx.fillStyle = 'rgb(245, 245, 245)';
     ctx.fill();
 
     if (this.flashBoss > 0) {
@@ -516,28 +516,28 @@ export class BattleRenderer {
     if (b.kind === 2) {
       const g = ctx.createRadialGradient(b.x, b.y, 1, b.x, b.y, 22);
       g.addColorStop(0, 'rgba(255, 255, 255, 1)');
-      g.addColorStop(0.4, 'rgba(251, 191, 36, 0.95)');
-      g.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      g.addColorStop(0.4, 'rgba(189, 189, 189, 0.95)');
+      g.addColorStop(1, 'rgba(189, 189, 189, 0)');
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(b.x, b.y, 22, 0, Math.PI * 2);
       ctx.fill();
     } else if (b.kind === 3) {
       const g = ctx.createLinearGradient(b.x - 60, 0, b.x + 20, 0);
-      g.addColorStop(0, 'rgba(240, 171, 252, 0)');
+      g.addColorStop(0, 'rgba(255, 255, 255, 0)');
       g.addColorStop(1, 'rgba(255, 255, 255, 1)');
       ctx.strokeStyle = g;
       ctx.lineWidth = 12;
       ctx.lineCap = 'round';
-      ctx.shadowColor = '#f0abfc';
+      ctx.shadowColor = '#ffffff';
       ctx.shadowBlur = 20;
       ctx.beginPath();
       ctx.moveTo(b.x - 60, b.y);
       ctx.lineTo(b.x + 10, b.y);
       ctx.stroke();
     } else {
-      ctx.strokeStyle = '#67e8f9';
-      ctx.shadowColor = '#67e8f9';
+      ctx.strokeStyle = '#ffffff';
+      ctx.shadowColor = '#ffffff';
       ctx.shadowBlur = 12;
       ctx.lineWidth = 5;
       ctx.lineCap = 'round';
@@ -558,15 +558,15 @@ export class BattleRenderer {
     if (b.kind === 2) {
       const g = ctx.createRadialGradient(b.x, b.y, 1, b.x, b.y, 26);
       g.addColorStop(0, 'rgba(255, 255, 255, 1)');
-      g.addColorStop(0.35, 'rgba(255, 70, 100, 0.95)');
-      g.addColorStop(1, 'rgba(255, 70, 100, 0)');
+      g.addColorStop(0.35, 'rgba(200, 200, 200, 0.95)');
+      g.addColorStop(1, 'rgba(200, 200, 200, 0)');
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(b.x, b.y, 26, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      ctx.strokeStyle = '#fbbf24';
-      ctx.shadowColor = '#fbbf24';
+      ctx.strokeStyle = '#d4d4d4';
+      ctx.shadowColor = '#d4d4d4';
       ctx.shadowBlur = 12;
       ctx.lineWidth = 4;
       ctx.lineCap = 'round';
@@ -603,7 +603,7 @@ export class BattleRenderer {
       const a = Math.max(0, Math.min(1, f.life * 1.6));
       ctx.font = `800 ${f.size}px ui-sans-serif, system-ui, sans-serif`;
       ctx.lineWidth = 5;
-      ctx.strokeStyle = `rgba(2, 6, 23, ${a.toFixed(3)})`;
+      ctx.strokeStyle = `rgba(0, 0, 0, ${a.toFixed(3)})`;
       ctx.strokeText(f.text, f.x, f.y);
       ctx.fillStyle = f.color;
       ctx.globalAlpha = a;
@@ -624,7 +624,7 @@ export class BattleRenderer {
     colorB: string,
     fromRight: boolean,
   ): void {
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.75)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
     roundedRect(ctx, x - 3, y - 3, w + 6, h + 6, 6);
     ctx.fill();
     const fillW = (Math.max(0, value) / max) * w;
@@ -634,7 +634,7 @@ export class BattleRenderer {
     g.addColorStop(1, colorB);
     ctx.fillStyle = g;
     ctx.fillRect(sx, y, fillW, h);
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
     ctx.fillRect(x + (fromRight ? w - (max / 2 / max) * w : 0) - 1, y, 2, h);
   }
 
@@ -643,26 +643,26 @@ export class BattleRenderer {
     ctx.textBaseline = 'alphabetic';
 
     ctx.textAlign = 'left';
-    ctx.font = '700 13px ui-sans-serif, system-ui, sans-serif';
-    ctx.fillStyle = '#bae6fd';
+    ctx.font = '700 13px ui-monospace, monospace';
+    ctx.fillStyle = '#ffffff';
     ctx.fillText('YOU', 24, 26);
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#e2e8f0';
+    ctx.fillStyle = '#d4d4d4';
     ctx.fillText(`${f.playerHp} / ${PLAYER_HP}`, 24 + barW, 26);
-    this.bar(ctx, 24, 34, barW, 16, f.playerHp, PLAYER_HP, '#22d3ee', '#34d399', false);
+    this.bar(ctx, 24, 34, barW, 16, f.playerHp, PLAYER_HP, '#ffffff', '#bdbdbd', false);
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#fecdd3';
+    ctx.fillStyle = '#ffffff';
     ctx.fillText('THE REALM WARDEN', W - 24 - barW, 26);
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#e2e8f0';
+    ctx.fillStyle = '#d4d4d4';
     ctx.fillText(`${f.bossHp} / ${BOSS_HP}`, W - 24, 26);
-    this.bar(ctx, W - 24 - barW, 34, barW, 16, f.bossHp, BOSS_HP, '#fb7185', '#f97316', true);
+    this.bar(ctx, W - 24 - barW, 34, barW, 16, f.bossHp, BOSS_HP, '#8a8a8a', '#e0e0e0', true);
 
     // Points and recoil in the centre.
     ctx.textAlign = 'center';
-    ctx.font = '700 13px ui-sans-serif, system-ui, sans-serif';
-    ctx.fillStyle = f.points >= SPECIAL_COST ? '#f0abfc' : '#cbd5e1';
+    ctx.font = '700 13px ui-monospace, monospace';
+    ctx.fillStyle = f.points >= SPECIAL_COST ? '#ffffff' : '#bdbdbd';
     ctx.fillText(
       `POINTS ${f.points} / ${SPECIAL_COST}${f.points >= SPECIAL_COST ? '  SPECIAL READY' : ''}`,
       W / 2,
@@ -670,18 +670,18 @@ export class BattleRenderer {
     );
     const rw = 180;
     const rx = W / 2 - rw / 2;
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.75)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
     roundedRect(ctx, rx - 2, 33, rw + 4, 12, 4);
     ctx.fill();
     if (f.recoil > 0) {
       const frac = Math.min(1, f.recoil / HEAVY_RECOIL);
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = '#9a9a9a';
       ctx.fillRect(rx, 35, rw * frac, 8);
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '600 10px ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = '#e0e0e0';
+      ctx.font = '600 10px ui-monospace, monospace';
       ctx.fillText('RECOIL', W / 2, 58);
     } else {
-      ctx.fillStyle = '#34d399';
+      ctx.fillStyle = '#ffffff';
       ctx.fillRect(rx, 35, rw, 8);
     }
   }
@@ -694,7 +694,7 @@ export class BattleRenderer {
     ctx.textAlign = 'center';
     ctx.font = `900 ${Math.round(52 + (1 - t) * 26)}px ui-sans-serif, system-ui, sans-serif`;
     ctx.lineWidth = 8;
-    ctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
     ctx.strokeText(this.banner.text, W / 2, 280);
     ctx.shadowColor = this.banner.color;
     ctx.shadowBlur = 30;

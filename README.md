@@ -37,10 +37,11 @@ everyone else.
   Keyboard: W/S or arrows to move, J/K/L (or 1/2/3) to fire. Touch buttons on
   a phone. Animated Canvas scene and a sound toggle.
 - **Rune Sum** (`/puzzle`): pick runes that add up to the target.
-- **Galaxy map** (`/`): the hub. Four planets open the existing routes.
-- **Explorer** (`/explore`): a full-screen 2D galaxy map. Fly with WASD, arrow
-  keys or the touch pad. Fly near a station to discover it, then press Enter to
-  open its route. Progress here is local demo state only.
+- **Start screen** (`/`): the first page when the game opens. The tunnel art
+  fills the screen and a Play button sits in the exact middle. Play enters the
+  command hub; the start screen is not linked from inside the game.
+- **Command hub** (`/hub`): the galaxy map. Four planets open the existing
+  routes.
 - **Collection** (`/collection`): items the account earned or bought.
 - **Market** (`/market`): browse the items for sale and buy one, or list, cancel
   and transfer your own items for XLM.

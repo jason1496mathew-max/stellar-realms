@@ -94,7 +94,7 @@ export function GalaxyMap({ owned }: GalaxyMapProps) {
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(ellipse_at_center,rgba(30,41,90,0.55),rgba(3,7,20,0.9)_70%)] p-3 sm:h-[530px] sm:p-0">
+      <div className="relative overflow-hidden border-2 border-white/30 bg-black p-3 sm:h-[530px] sm:p-0">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="star-layer star-layer-far animate-twinkle" />
           <div className="star-layer star-layer-near animate-twinkle-slow" />

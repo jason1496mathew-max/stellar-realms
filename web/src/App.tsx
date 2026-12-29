@@ -6,6 +6,8 @@ import { PuzzlePage } from './pages/Puzzle.tsx';
 import { ItemPage } from './pages/Item.tsx';
 import { MarketPage } from './pages/Market.tsx';
 import { CollectionPage } from './pages/Collection.tsx';
+import { HomePage } from './pages/Home.tsx';
+import { StartPage } from './pages/Start.tsx';
 import { ExplorePage } from './pages/Explore.tsx';
 
 export function App() {
@@ -14,8 +16,9 @@ export function App() {
       <BrowserRouter>
         <Layout>
           <Routes>
-            <Route path="/" element={<ExplorePage />} />
-            <Route path="/explore" element={<Navigate to="/" replace />} />
+            <Route path="/" element={<StartPage />} />
+            <Route path="/hub" element={<HomePage />} />
+            <Route path="/explore" element={<ExplorePage />} />
             <Route path="/boss" element={<BossPage />} />
             <Route path="/puzzle" element={<PuzzlePage />} />
             <Route path="/item/:id" element={<ItemPage />} />

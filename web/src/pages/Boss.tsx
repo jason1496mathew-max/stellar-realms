@@ -215,7 +215,12 @@ export function BossPage() {
   const seconds = Math.round((moves.length * TICK_MS) / 100) / 10;
 
   return (
-    <div className="space-y-4">
+    <div className="relative isolate space-y-4">
+      <div
+        aria-hidden
+        className="rpg-backdrop"
+        style={{ backgroundImage: "url('/art/boss.jpg')" }}
+      />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-2xl font-black tracking-tight">The Realm Warden</h1>
@@ -368,7 +373,12 @@ export function BossPage() {
       )}
 
       {phase === 'lost' && (
-        <div className="space-y-3 rounded-2xl border border-rose-500/40 bg-rose-950/30 p-4">
+        <div className="space-y-3 border-2 border-white/50 bg-black/85 p-4">
+          <img
+            src="/art/game-over.jpg"
+            alt="Game over"
+            className="rpg-frame h-auto w-44 max-w-full"
+          />
           <p className="text-lg font-bold text-rose-100">
             {hud.playerHp <= 0 ? 'You fell. Nothing can be minted.' : 'Time ran out. The Warden still stands.'}
           </p>

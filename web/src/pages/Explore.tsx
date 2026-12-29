@@ -319,7 +319,7 @@ export function ExplorePage() {
     >
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 block h-full w-full touch-none"
+        className="absolute inset-0 block h-full w-full touch-none grayscale"
         role="img"
         aria-label="Interactive galaxy map with a player spaceship, four destinations and a minimap in the HUD."
       />

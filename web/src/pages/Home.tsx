@@ -33,7 +33,7 @@ function MissionPanel({ address, owned, ownedStatus }: MissionPanelProps) {
       to: '/boss',
       tag: 'Boss Fight',
       title: 'Defeat the Realm Warden',
-      detail: 'Read the boss intent. Attack or block to win.',
+      detail: 'Dodge its shots and break its hull to win.',
       done: claimedBoss,
       status: !address
         ? 'Connect to track'
@@ -226,16 +226,13 @@ export function HomePage() {
   );
 
   return (
-    <div className="relative isolate min-h-[calc(100vh-4rem)] overflow-hidden bg-[#030512] text-slate-100">
-      {/* Deep-space background: nebula, stars, glow and a distant planet. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -left-40 -top-40 h-[75vh] w-[75vh] animate-drift rounded-full bg-[radial-gradient(circle_at_center,rgba(88,28,135,0.5),rgba(49,46,129,0.22)_45%,transparent_70%)] blur-2xl" />
-        <div className="absolute -right-32 top-1/4 h-[65vh] w-[65vh] animate-drift rounded-full bg-[radial-gradient(circle_at_center,rgba(8,145,178,0.32),rgba(30,64,175,0.16)_45%,transparent_70%)] blur-2xl [animation-delay:-6s]" />
-        <div className="absolute -bottom-56 left-1/3 h-[70vh] w-[70vh] rounded-full bg-[radial-gradient(circle_at_center,rgba(190,24,93,0.22),transparent_68%)] blur-2xl" />
+    <div className="relative isolate min-h-[calc(100vh-4rem)] overflow-hidden bg-black text-slate-100">
+      {/* Deep-space background: monochrome starfield and the distant planet art. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-black">
         <div className="star-layer star-layer-far animate-twinkle" />
         <div className="star-layer star-layer-near animate-twinkle-slow" />
-        <div className="absolute right-[-6%] top-[16%] h-44 w-44 rounded-full bg-[radial-gradient(circle_at_30%_30%,rgba(129,140,248,0.45),rgba(30,27,75,0.75)_58%,rgba(3,5,18,0)_74%)] opacity-60 blur-[1px] sm:h-64 sm:w-64" />
-        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#030512] to-transparent" />
+        <div className="absolute inset-0 bg-[url('/art/planet.jpg')] bg-cover bg-center opacity-15 grayscale" />
+        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-black to-transparent" />
       </div>
 
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-4 px-3 py-4 sm:px-5 lg:gap-5 lg:py-6">

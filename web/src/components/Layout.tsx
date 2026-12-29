@@ -4,17 +4,18 @@ import { AccountBar } from './AccountBar.tsx';
 
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const isFullBleed = pathname === '/';
+  const isFullBleed = pathname === '/' || pathname === '/hub' || pathname === '/explore';
 
   return (
     <div className="flex min-h-screen flex-col">
       {!isFullBleed && (
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 pt-3 pb-1">
           <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-300/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-cyan-100 transition hover:bg-cyan-400/20 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+            to="/hub"
+            className="inline-flex items-center gap-1.5 rounded-none border-2 border-white/50 bg-black px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white transition hover:bg-white hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            style={{ fontFamily: "'Press Start 2P', ui-monospace, monospace" }}
           >
-            <span aria-hidden>←</span> Galaxy map
+            <span aria-hidden>←</span> Command hub
           </Link>
           <AccountBar />
         </div>
