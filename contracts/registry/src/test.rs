@@ -507,7 +507,8 @@ fn puzzle_repeat_claims_with_new_rounds_mint_new_items() {
         wrong_round += 1;
     }
     let mut wrong = vec_to_std(&second_moves);
-    wrong[last] = wrong_round;
+    let second_last = wrong.len() - 1;
+    wrong[second_last] = wrong_round;
     assert_invalid(client.try_claim(&player, &quest_id, &to_vec32(&env, &wrong)));
 }
 

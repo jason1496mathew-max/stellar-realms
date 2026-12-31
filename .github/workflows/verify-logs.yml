@@ -5,6 +5,7 @@ on:
     branches: [verify/puzzle-round-tests]
     paths:
       - '.github/workflows/verify-logs.yml'
+      - 'contracts/**'
   workflow_dispatch:
 
 permissions:
