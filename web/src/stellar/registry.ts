@@ -261,6 +261,20 @@ async function waitForTransaction(hash: string): Promise<void> {
 }
 
 /**
+ * Reads the result code from a failed sendTransaction response. Returns an
+ * empty string when the network gave no decoded error.
+ */
+export function submissionErrorDetail(errorResult?: xdr.TransactionResult): string {
+  if (!errorResult) return '';
+  try {
+    const code = errorResult.result.type;
+    return code ? ` (result code: ${code})` : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
  * Simulates a claim without signing, so a move list can be checked against the
  * real contract with no risk of a mint.
  */
@@ -309,7 +323,7 @@ async function submitCall(
     networkPassphrase: TESTNET_PASSPHRASE,
   })
     .addOperation(contract.call(method, ...args))
-    .setTimeout(60)
+    .setTimeout(300)
     .build();
 
   const sim = await server.simulateTransaction(tx);
@@ -327,7 +341,9 @@ async function submitCall(
   onStatus('submitting');
   const sent = await server.sendTransaction(signed);
   if (sent.status === 'ERROR') {
-    throw new Error('The network rejected the transaction. Try again.');
+    throw new Error(
+      `The network rejected the transaction${submissionErrorDetail(sent.errorResult)}. Try again.`,
+    );
   }
   await waitForTransaction(sent.hash);
 

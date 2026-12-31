@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { StrKey } from '@stellar/stellar-sdk';
+import { artifactName, artifactSerial } from '../artifacts.ts';
 import { SetupNotice } from '../components/SetupNotice.tsx';
 import { PageHeader } from '../components/ui/PageHeader.tsx';
 import { Panel } from '../components/ui/Panel.tsx';
@@ -141,7 +142,7 @@ export function MarketPage() {
       const hash = await buyItem(address, entry.item.id, entry.listing.price, sign, setStatus);
       setNotice({
         kind: 'ok',
-        text: `You bought item #${entry.item.id} for ${stroopsToXlm(entry.listing.price)} XLM.`,
+        text: `You bought ${artifactName(entry.item)} ${artifactSerial(entry.item.id)} for ${stroopsToXlm(entry.listing.price)} XLM.`,
         hash,
       });
       await loadMarket();
@@ -156,7 +157,7 @@ export function MarketPage() {
 
   function handleList(event: FormEvent): void {
     event.preventDefault();
-    if (!address || itemId === null) return;
+    if (!address || itemId === null || !item) return;
     let priceStroops: bigint;
     try {
       priceStroops = xlmToStroops(priceInput);
@@ -166,29 +167,29 @@ export function MarketPage() {
     }
     void run(
       (onStatus) => listItem(address, itemId, priceStroops, sign, onStatus),
-      `Item #${itemId} is now listed.`,
+      `${artifactName(item)} ${artifactSerial(itemId)} is now listed.`,
     );
   }
 
   function handleCancel(): void {
-    if (!address || itemId === null) return;
+    if (!address || itemId === null || !item) return;
     void run(
       (onStatus) => cancelListing(address, itemId, sign, onStatus),
-      `Listing for item #${itemId} is cancelled.`,
+      `The listing for ${artifactName(item)} ${artifactSerial(itemId)} is cancelled.`,
     );
   }
 
   function handleBuy(): void {
-    if (!address || itemId === null || !listing) return;
+    if (!address || itemId === null || !item || !listing) return;
     void run(
       (onStatus) => buyItem(address, itemId, listing.price, sign, onStatus),
-      `You bought item #${itemId} for ${stroopsToXlm(listing.price)} XLM.`,
+      `You bought ${artifactName(item)} ${artifactSerial(itemId)} for ${stroopsToXlm(listing.price)} XLM.`,
     );
   }
 
   function handleTransfer(event: FormEvent): void {
     event.preventDefault();
-    if (!address || itemId === null) return;
+    if (!address || itemId === null || !item) return;
     const to = toInput.trim();
     if (!StrKey.isValidEd25519PublicKey(to)) {
       setNotice({ kind: 'error', text: 'Enter a valid Stellar address (starts with G).' });
@@ -200,7 +201,7 @@ export function MarketPage() {
     }
     void run(
       (onStatus) => transferItem(address, to, itemId, sign, onStatus),
-      `Item #${itemId} is now owned by ${shortAddress(to)}.`,
+      `${artifactName(item)} ${artifactSerial(itemId)} is now owned by ${shortAddress(to)}.`,
     );
   }
 
@@ -269,8 +270,11 @@ export function MarketPage() {
                       to={`/item/${entry.item.id}`}
                       className="font-pixel text-xl leading-none font-bold uppercase underline underline-offset-4 hover:no-underline"
                     >
-                      Item #{entry.item.id}
+                      {artifactName(entry.item)}
                     </Link>
+                    <p className="font-mono text-xs text-ink/70">
+                      {artifactSerial(entry.item.id)}
+                    </p>
                     <p className="text-sm">
                       {stroopsToXlm(entry.listing.price)} XLM · seller{' '}
                       {shortAddress(entry.listing.seller)}
@@ -358,7 +362,7 @@ export function MarketPage() {
       {item && quest && !loading && !error && (
         <>
           <Panel
-            heading={`Item #${item.id}`}
+            heading={artifactName(item)}
             action={
               <Link
                 to={`/item/${item.id}`}
@@ -369,6 +373,7 @@ export function MarketPage() {
             }
             bodyClassName="space-y-3 p-4"
           >
+            <p className="font-mono text-xs text-ink/70">{artifactSerial(item.id)}</p>
             <p className="text-sm">
               {quest.title} · minted by {shortAddress(item.originalEarner)}
             </p>
@@ -389,7 +394,7 @@ export function MarketPage() {
                 <span className="text-sm text-haze">Seller: {shortAddress(listing.seller)}</span>
               </div>
             ) : (
-              <p className="text-sm text-ink/70">This item is not for sale.</p>
+              <p className="text-sm text-ink/70">Not currently listed for sale.</p>
             )}
           </Panel>
 

@@ -4,79 +4,118 @@ Game rewards that players cannot fake. A game plugs in a rules contract. A
 player mints a collectible only by sending moves that win, and the Soroban
 contract checks those moves on chain.
 
-Stellar Realms (a boss fight) is the first game. Rune Sum (a small puzzle) is
-the second, to show the same registry works with a different rules contract.
+Stellar Realms is a real-time boss fight. Rune Sum is a small puzzle. Both use
+the same registry contract and prove that a new game can be added without
+changing the registry.
 
-## Live demo
+## Live demo and network
 
-- Site: not deployed yet. See [Deploy the frontend](#deploy-the-frontend).
-- Network: Stellar testnet only. No real value.
+- **Frontend:** not publicly deployed yet. See [Deploy the frontend](#deploy-the-frontend).
+- **Network:** Stellar testnet only. No real value.
+- **Backend:** none. The site is a static build and reads and writes the chain directly.
 
 ## How it works
 
-1. The player sends moves to `claim(player, quest_id, moves)` in the registry.
-2. The registry calls `verify(player, quest_id, moves)` on the quest's rules contract.
-3. If it returns `true`, the registry mints an item. If `false`, nothing is minted.
+1. The player sends moves to `claim(player, quest_id, moves)` in the registry contract.
+2. The registry calls `verify(player, quest_id, moves)` on the rules contract for that quest.
+3. If `verify` returns `true`, the registry mints a new item with a unique item ID.
+   If it returns `false`, the registry returns `InvalidMoves` and mints nothing.
 
-The site never invents success. It shows a mint only after the network confirms
-the transaction. A failed simulation of a losing claim is enough to show
-"Rejected: no item minted", and nothing is sent.
+The site never invents success. It simulates the call first. If the simulation
+fails, nothing is sent and the site shows the rejection message. A mint is
+shown only after the network confirms the transaction.
 
-The seed for each player is `sha256(address XDR || quest_id)`, so the game
-cannot be pre-solved by another player: one player's winning moves fail for
-everyone else.
+Each quest has one rules contract. The boss seed is
+`sha256(XDR of player address || quest_id)`. The round-aware puzzle seed adds
+a 32-bit round value. A different player or quest gets a different challenge,
+so one player's winning moves fail for another player.
 
 ## Games
 
-- **Boss fight** (`/boss`): a real-time duel. Move up and down, dodge the
-  Warden's shots, and fire light (5 damage, 2 points, 1 s recoil), heavy
-  (15 damage, 5 points, 3 s recoil) or special (50 damage, costs 30 points).
-  Both ships shoot at the same time. The Warden has 350 hull and you have
-  120 seconds to break it. The fight runs at 20 ticks per second and
-  every action is recorded, so the contract can replay the exact fight.
-  Keyboard: W/S or arrows to move, J/K/L (or 1/2/3) to fire. Touch buttons on
-  a phone. Animated Canvas scene and a sound toggle.
-- **Rune Sum** (`/puzzle`): pick runes that add up to the target.
+- **Boss fight — The Realm Warden** (`/boss`): a real-time duel at 20 ticks
+  per second. Move up and down, dodge the Warden's shots, and fire light
+  (5 damage, +2 points, 1 s recoil), heavy (15 damage, +5 points, 3 s recoil)
+  or special (50 damage, costs 30 points, 2 s recoil). The Warden has 350 hull
+  and several attack patterns; you have 100 hull and 120 seconds. Every tick's
+  action is recorded, so the contract can replay the exact fight. Controls:
+  W/S or arrow keys to move, J/K/L or 1/2/3 to fire, and touch buttons on a
+  phone. The fight has a Canvas scene and a sound toggle.
+- **Rune Sum** (`/puzzle`): pick runes whose values add up to the target.
+  Each rune can be used once. The puzzle is generated from the player, quest
+  and round. The current source supports a new random round after each mint.
 - **Start screen** (`/`): the first page when the game opens. The tunnel art
-  fills the screen and a Play button sits in the exact middle. Play enters the
-  command hub; the start screen is not linked from inside the game.
-- **Command hub** (`/hub`): the galaxy map. Six worlds are shown for
-  information; travel happens in Explore Galaxy.
+  fills the screen and the Play button sits in the middle. Play enters the
+  command hub. No page inside the game links back to the start screen.
+- **Command hub** (`/hub`): the galaxy map, pilot HUD and mission log. Six
+  worlds are shown for information; travel happens in Explore Galaxy. The
+  pilot level and XP bar are derived from the number of items the account
+  owns on chain. They are not a separate game system.
+- **Explore Galaxy** (`/explore`): a full-screen 2D galaxy map. Fly with WASD,
+  arrow keys or the touch pad. Fly near Ember Prime, Rune-7, Nova Station or
+  Celestial Vault to discover it, then press Enter or E to open its route. Aurora-9
+  and Vespera are shown as under preparation and have no route. Discovery
+  progress is local browser state only; it is not on chain.
 - **Collection** (`/collection`): items the account earned or bought.
-- **Market** (`/market`): browse the items for sale and buy one, or list, cancel
+- **Market** (`/market`): browse items for sale and buy one, or list, cancel
   and transfer your own items for XLM.
-- **Item** (`/item/:id`): public page, no wallet needed. Shows the rules
-  contract, earner, owner, history, explorer links and a replay of the moves.
+- **Item** (`/item/:id`): public page, no wallet needed. It shows the artifact
+  name, item ID, rules contract, earner, owner, history, explorer links and a
+  replay of the winning moves.
 
 Practice mode: without an account or without contract IDs, both games run a
 practice round with a random seed. Wins do not mint.
 
-## Economy and rewards
+## Economy, rewards and artifacts
 
-- XLM is the only currency. There is no game coin.
+- **XLM is the only currency.** There is no game coin.
 - A win on a quest mints one collectible item into the player's collection.
   Different quests mint different items.
-- Failed attempts mint nothing and cost no currency. Players can retry as often
-  as they like. Each valid claim mints another item, so a wallet can win the same
-  quest again and get the same reward again.
-- The market uses native XLM. A buyer pays the seller in the same transaction
-  that moves the item to the buyer.
-- The explorer's discovery progress is local demo state in the browser. It does
-  not mint items, award XP or change XLM balances.
+- Failed attempts mint nothing and cost no currency. Players can retry as
+  often as they like.
+- A wallet can claim the same quest reward again. Each valid claim mints a new
+  item with its own unique item ID.
+- Artifact names come from the quest type:
+  - **Warden's Crest** for the Stellar Realms boss quest.
+  - **Runic Relic** for the Rune Sum puzzle quest.
+  - **Artifact** for an unknown quest type.
+- The unique on-chain item ID is shown as a serial, for example `SR—4`.
+  Individual items are never merged.
+- The Collection groups items into one card per artifact type. Each card starts
+  collapsed and expands independently to show each item, its serial, earner
+  details and actions. The quantity owned counts only items that are owned and
+  not listed for sale. Listed items stay in a separate section on the card and
+  are not counted in the owned quantity.
+- The market uses native XLM through the Stellar Asset Contract. A buyer pays
+  the seller in the same transaction that moves the item to the buyer.
+
+## Wallet and transaction flow
+
+- **Play now** creates a testnet keypair in the browser, keeps it in
+  `localStorage`, funds it with Friendbot and shows the XLM balance. It is
+  labelled as a testnet account with no real value. The secret key stays in
+  the browser.
+- **Connect wallet** uses Stellar Wallets Kit with the Stellar testnet network.
+- Both claim and market actions use the same flow: build, simulate, assemble,
+  sign, submit, wait for confirmation. The testnet demo key signs in the
+  browser; a connected wallet asks the user to sign.
+- Reads such as item, quest, listing and collection data use read-only
+  simulation calls to the registry contract.
 
 ## Layout
 
-    contracts/registry/       quests, claims, items, market
-    contracts/boss-rules/     Stellar Realms boss fight rules
+    contracts/registry/       quests, claims, items, listings and market
+    contracts/boss-rules/     Stellar Realms tick-based boss rules
     contracts/puzzle-rules/   Rune Sum rules
     web/src/pages/            one file per route
     web/src/rules/            the same rules in TypeScript, for the UI and replay
     web/src/game/             Canvas renderers, explorer physics, sound
-    web/src/stellar/          session, demo account, registry client
-    web/src/config.ts         network and contract IDs
-    web/src/deployed.contracts.json  contract IDs, written by the deploy workflow
-    shared/vectors.json       test vectors that the Rust tests and the web tests both read
+    web/src/stellar/          session, demo account, wallet, registry client
+    web/src/artifacts.ts      artifact names, serials, grouping and listed/owned split
+    web/src/config.ts         network, contract IDs, explorer links
+    web/src/deployed.contracts.json  contract IDs written by the deploy workflow
+    shared/vectors.json       test vectors shared by Rust tests and web tests
     scripts/deploy.sh         build, deploy and register quests on testnet
+    scripts/update-readme-ids.mjs  update the contract table below
     .github/workflows/        CI and testnet deploy
 
 ## Run it
@@ -94,19 +133,30 @@ Contract checks need Rust with the `wasm32v1-none` target and the Stellar CLI:
     cargo test --workspace
     stellar contract build
 
+Web checks:
+
+    cd web
+    npm run typecheck
+    npm test
+    npm run build
+
+The same checks, plus `cargo test --workspace` and `stellar contract build`,
+run on every push in `.github/workflows/ci.yml`. The web tests run with
+Vitest. The Rust tests include shared test vectors from `shared/vectors.json`.
+
 ## Environment variables
 
 The frontend reads these at build time. Each one is optional: when it is
-missing, the ID comes from `web/src/deployed.contracts.json`, which the deploy
-workflow fills in and commits.
+missing, the ID or quest number comes from `web/src/deployed.contracts.json`,
+which the deploy workflow fills in and commits.
 
 | Name | Meaning |
 |---|---|
 | `VITE_REGISTRY_ID` | Registry contract ID |
 | `VITE_BOSS_RULES_ID` | Boss rules contract ID |
 | `VITE_PUZZLE_RULES_ID` | Puzzle rules contract ID |
-| `VITE_BOSS_QUEST_ID` | Quest id of the boss fight (starts at 1) |
-| `VITE_PUZZLE_QUEST_ID` | Quest id of the puzzle (starts at 1) |
+| `VITE_BOSS_QUEST_ID` | Quest ID of the boss fight (currently 1) |
+| `VITE_PUZZLE_QUEST_ID` | Quest ID of the puzzle (currently 2) |
 | `VITE_RPC_URL` | Soroban RPC endpoint, default testnet |
 | `VITE_HORIZON_URL` | Horizon endpoint, default testnet |
 | `VITE_FRIENDBOT_URL` | Friendbot endpoint, default testnet |
@@ -114,24 +164,32 @@ workflow fills in and commits.
 `web/.env.example` lists the same names. `scripts/deploy.sh` writes `web/.env`
 after a local deploy. Never commit `web/.env`.
 
+`web/src/deployed.contracts.json` also has a `legacyPuzzleRules` list. When
+the configured puzzle rules ID is in that list, the frontend uses the older
+seed and rune-only move format for that contract. The currently recorded
+puzzle contract ID is in that list, so the current deployment uses legacy
+puzzle mode. A fresh deploy of the current source writes a round-aware puzzle
+contract and does not add it to the legacy list.
+
 ## Deploy the contracts (testnet)
 
-The preferred way is GitHub Actions, because it needs no local Rust or Stellar
-CLI:
+The preferred way is GitHub Actions, because it needs no local Rust or
+Stellar CLI:
 
 1. Open the **Actions** tab, then **Deploy testnet**, then **Run workflow**.
-   It also runs on a push to `main` that changes `contracts/**` or
-   `scripts/deploy.sh`.
+   It also runs on a push to `main` that changes `contracts/**`,
+   `scripts/deploy.sh`, `scripts/update-readme-ids.mjs` or the workflow.
 2. The workflow generates a new keypair, funds it with Friendbot, builds the
    three contracts, deploys them, registers both quests, marks them verified,
    and writes the IDs into `web/src/deployed.contracts.json` and the table
    below. It commits and pushes that change.
-3. The job summary and the `deployed-contracts` artifact hold the IDs and the
-   `web/.env` file.
+3. The job summary and the `deployed-contracts` artifact hold the IDs, the
+   JSON file and the `web/.env` file.
 
-There is no secret to set. The deployer key exists only inside the run. If you
-want a permanent admin key, run `scripts/deploy.sh` on a machine with the
-Stellar CLI and set `STELLAR_IDENTITY` to an identity you keep.
+There is no secret to set. The deployer key exists only inside the run. That
+also means a new deploy changes the admin to the new key. If you want a
+permanent admin key, run `scripts/deploy.sh` on a machine with the Stellar CLI
+and set `STELLAR_IDENTITY` to an identity you keep.
 
 Local deploy:
 
@@ -154,7 +212,7 @@ Boss quest id: 1 · Puzzle quest id: 2 · Admin: GCOC4C3RPIHDCYH5XQXLXCAP4DNONTW
 
 ## Proof on testnet
 
-A live check ran against these contracts on 27 Dec 2026:
+A live check against an earlier testnet deployment ran on 27 Dec 2026:
 
 - A losing claim (`[0]` on the boss quest) was rejected in simulation and
   minted nothing.
@@ -164,7 +222,10 @@ A live check ran against these contracts on 27 Dec 2026:
 - Claim transaction:
   <https://stellar.expert/explorer/testnet/tx/24a07fdab8be5036fdb928cd22c6223f160ce24e02968ba16dd0f23fa0109e12>
 
-A losing claim never sends a transaction, so there is no hash for it.
+A losing claim never sends a transaction, so there is no hash for it. The
+contract IDs in the table above were recorded by a later deploy on 29 Dec
+2026. A fresh end-to-end check against those IDs is still needed before
+showing the final deployment.
 
 ## Deploy the frontend
 
@@ -192,49 +253,49 @@ Then register it:
       register_quest --creator $CREATOR --rules $RULES_ID --title "My game"
 
 The full interface is in [CONTRACTS.md](CONTRACTS.md). A short example contract
-is in `contracts/puzzle-rules/src/lib.rs` (about 70 lines of rules code, no
-registry changes needed).
-
-## Checks
-
-    cd web
-    npm run typecheck
-    npm test
-    npm run build
-
-The same checks, plus `cargo test --workspace` and `stellar contract build`,
-run on every push in `.github/workflows/ci.yml`.
+is in `contracts/puzzle-rules/src/lib.rs`.
 
 ## Demo walkthrough
 
-1. Open the site. Press **Play now** in the header. The site makes a browser
-   keypair, funds it with Friendbot and shows the XLM balance.
-2. Pick the boss planet and win the real-time fight: dodge the Warden's shots
-   and hit it with light, heavy and special shots. Press **Claim item**, sign
-   nothing (the demo key signs), wait for "Confirmed on testnet", then open
-   item #1.
+1. Open the site. The start screen has a centered **Play** button. Inside the
+   game, press **Play now** in the header. The site makes a browser keypair,
+   funds it with Friendbot and shows the XLM balance.
+2. Open Explore Galaxy, fly to Ember Prime and enter it. Win the real-time
+   boss fight, press **Claim item**, wait for "Confirmed on testnet", then
+   open the minted artifact.
 3. Open the item page. It replays the winning moves and shows the explorer
    links. It needs no wallet.
-4. Claims are verified by the contract. A losing or edited move list is rejected
-   by the contract and no item is minted.
-5. Open the puzzle, solve it, claim item #2. Same registry, different rules
-   contract, no registry change.
-6. Open the market, list item #1 for 5 XLM, then buy it from a second account
+4. A losing or edited move list is rejected by the contract and no item is
+   minted. The game only sends a claim after simulation accepts the moves.
+5. Open Explore Galaxy, fly to Rune-7 and solve Rune Sum. Claim a Runic Relic.
+   The same registry works with a different rules contract and no registry
+   change.
+6. Open Collection to see the grouped artifact cards. Expand one card to see
+   each item ID and its actions.
+7. Open Market, list an item for XLM, then buy it from a second account
    (another browser profile or a second demo account).
-7. Show the collection page and the explorer map.
+8. Open Explore Galaxy and the command hub to see the map and mission log.
 
 ## Limits
 
 - A valid win is proven, not that a human played. Bots can solve both games.
-- Extra wallets can claim extra items, and the same wallet can claim the same quest reward again.
+  The boss rules include a solver bot used in tests to show that the tested
+  seeds can be beaten.
+- Extra wallets can claim extra items, and the same wallet can claim the same
+  quest reward again.
 - The contracts are unaudited and run on Stellar testnet only.
+- The current frontend has not been publicly deployed.
 - The explorer map's progress is local demo state, not on chain. Aurora-9 and
   Vespera are under preparation and show a notice when scanned.
+- The current deployed puzzle contract uses the legacy seed and rune-only move
+  format. The round-aware puzzle source is ready, but it is not the currently
+  recorded deployment.
 - All names and art are original.
 
 ## Docs
 
-- [CONTRACTS.md](CONTRACTS.md): contract interface, errors, events.
-- [FRONTEND.md](FRONTEND.md): screens, states, demo account.
-- [PLAN.md](PLAN.md): schedule and checklist.
-- [difficulties.txt](difficulties.txt): known environment problems.
+- [CONTRACTS.md](CONTRACTS.md): contract interface, rules, storage, errors and events.
+- [FRONTEND.md](FRONTEND.md): pages, wallet, transaction flow and frontend layout.
+- [PLAN.md](PLAN.md): implementation status, completed work and open items.
+- [ABOUT.md](ABOUT.md): visual design and page guide.
+- [difficulties.txt](difficulties.txt): local environment notes and open checks.

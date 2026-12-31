@@ -1,11 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { artifactKind, artifactName, artifactSerial } from '../artifacts.ts';
 import { SetupNotice } from '../components/SetupNotice.tsx';
 import { SpaceArt, type SpaceArtType } from '../components/art/SpaceArt.tsx';
 import { PageHeader } from '../components/ui/PageHeader.tsx';
 import { Panel } from '../components/ui/Panel.tsx';
 import {
   BOSS_RULES_ID,
+  LEGACY_PUZZLE_RULES_IDS,
   PUZZLE_RULES_ID,
   contractsReady,
   explorerAccountUrl,
@@ -15,7 +17,9 @@ import {
 import {
   RUNES,
   TICK_MS,
+  computePuzzleSeed,
   computeSeed,
+  decodePuzzleMoves,
   puzzleTarget,
   puzzleWin,
   replaySteps,
@@ -97,20 +101,30 @@ export function ItemPage() {
 
   const seed = computeSeed(item.originalEarner, item.questId);
   const isBoss = BOSS_RULES_ID !== null && item.rules === BOSS_RULES_ID;
-  const isPuzzle = PUZZLE_RULES_ID !== null && item.rules === PUZZLE_RULES_ID;
+  const isPuzzle =
+    (PUZZLE_RULES_ID !== null && item.rules === PUZZLE_RULES_ID) ||
+    LEGACY_PUZZLE_RULES_IDS.includes(item.rules);
   const bossSim = isBoss ? simulateBoss(seed, item.moves) : null;
   const replay = isBoss ? replaySteps(seed, item.moves) : [];
+  // Old puzzle items store rune indices only. Round-aware items start with the marker.
+  const decodedPuzzle = isPuzzle ? decodePuzzleMoves(item.moves) : null;
+  const puzzleSeed = decodedPuzzle
+    ? computePuzzleSeed(item.originalEarner, item.questId, decodedPuzzle.round)
+    : seed;
+  const puzzleMoves = decodedPuzzle ? decodedPuzzle.runes : item.moves;
   const puzzleSum = isPuzzle
-    ? item.moves.reduce((acc, i) => acc + runeValues(seed)[i], 0)
+    ? puzzleMoves.reduce((acc, i) => acc + (runeValues(puzzleSeed)[i] ?? 0), 0)
     : 0;
-  const art: SpaceArtType = isBoss ? 'boss' : isPuzzle ? 'rune' : 'shard';
+  const kind = artifactKind(item);
+  const name = artifactName(item);
+  const art: SpaceArtType = kind === 'boss' ? 'boss' : kind === 'puzzle' ? 'rune' : 'shard';
 
   return (
     <div className="space-y-5">
       <PageHeader
         code="03 / FILE — Artifact record"
-        title={`Item #${item.id}`}
-        description={`${quest.title} (#${quest.id})`}
+        title={name}
+        description={`${artifactSerial(item.id)} · ${quest.title} (#${quest.id})`}
       >
         <span
           className={`border-2 border-ink px-3 py-1.5 text-xs font-bold uppercase tracking-wide shadow-[3px_3px_0_#151513] ${
@@ -121,9 +135,13 @@ export function ItemPage() {
         </span>
       </PageHeader>
 
-      <Panel heading="Artifact record" meta={`SR—${item.id}`} bodyClassName="space-y-4 p-4">
+      <Panel heading="Artifact record" meta={artifactSerial(item.id)} bodyClassName="space-y-4 p-4">
         <div className="grid h-40 place-items-center border-2 border-ink bg-ink text-paper sm:h-48">
           <SpaceArt type={art} className="h-32 w-40" />
+        </div>
+        <div>
+          <h2 className="font-pixel text-3xl leading-none font-bold">{name}</h2>
+          <p className="mt-1 font-mono text-xs text-ink/70">{artifactSerial(item.id)}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Quest">
@@ -162,7 +180,7 @@ export function ItemPage() {
           <Field label="Minted">
             {new Date(item.timestamp * 1000).toLocaleString()}
           </Field>
-          <Field label="Winning moves">{item.moves.join(', ')}</Field>
+          <Field label="Winning moves">{isPuzzle ? puzzleMoves.join(', ') : item.moves.join(', ')}</Field>
         </div>
       </Panel>
 
@@ -194,12 +212,13 @@ export function ItemPage() {
         {isPuzzle && (
           <div className="space-y-2 text-sm">
             <p>
-              Runes chosen: {item.moves.join(', ')}. Sum {puzzleSum}, target {puzzleTarget(seed)}.
+              {decodedPuzzle ? `Round ${decodedPuzzle.round}. ` : ''}
+              Runes chosen: {puzzleMoves.join(', ')}. Sum {puzzleSum}, target {puzzleTarget(puzzleSeed)}.
             </p>
             <p className="font-bold uppercase">
-              {puzzleWin(seed, item.moves) ? 'The sum matches the target.' : 'The sum does not match.'}
+              {puzzleWin(puzzleSeed, puzzleMoves) ? 'The sum matches the target.' : 'The sum does not match.'}
             </p>
-            <p className="text-ink/60">Rune values: {runeValues(seed).slice(0, RUNES).join(', ')}</p>
+            <p className="text-ink/60">Rune values: {runeValues(puzzleSeed).slice(0, RUNES).join(', ')}</p>
           </div>
         )}
         {!bossSim && !isPuzzle && (
@@ -246,7 +265,7 @@ export function ItemPage() {
           to={`/market?item=${item.id}`}
           className="underline underline-offset-2 hover:bg-ink hover:text-paper hover:no-underline"
         >
-          Open item #{item.id} in the market
+          Open {name} {artifactSerial(item.id)} in the market
         </Link>
       </p>
     </div>
