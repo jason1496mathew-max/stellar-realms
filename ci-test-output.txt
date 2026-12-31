@@ -1,354 +1,8 @@
 [1m[92m    Updating[0m crates.io index
-[1m[92m Downloading[0m crates ...
-[1m[92m  Downloaded[0m allocator-api2 v0.2.22
-[1m[92m  Downloaded[0m ark-bn254 v0.5.0
-[1m[92m  Downloaded[0m ahash v0.8.17
-[1m[92m  Downloaded[0m arbitrary v1.3.2
-[1m[92m  Downloaded[0m cpufeatures v0.3.2
-[1m[92m  Downloaded[0m ecdsa v0.16.9
-[1m[92m  Downloaded[0m educe v0.6.0
-[1m[92m  Downloaded[0m ark-ec v0.5.0
-[1m[92m  Downloaded[0m ark-bls12-381 v0.5.0
-[1m[92m  Downloaded[0m cpufeatures v0.2.17
-[1m[92m  Downloaded[0m darling v0.24.1
-[1m[92m  Downloaded[0m generic-array v0.14.9
-[1m[92m  Downloaded[0m getrandom v0.2.17
-[1m[92m  Downloaded[0m crate-git-revision v0.0.9
-[1m[92m  Downloaded[0m curve25519-dalek-derive v0.1.1
-[1m[92m  Downloaded[0m jiff v1.1.1
-[1m[92m  Downloaded[0m ark-ff-asm v0.5.0
-[1m[92m  Downloaded[0m block-buffer v0.10.4
-[1m[92m  Downloaded[0m curve25519-dalek v4.1.3
-[1m[92m  Downloaded[0m equivalent v1.0.3
-[1m[92m  Downloaded[0m ident_case v1.0.1
-[1m[92m  Downloaded[0m jiff-core v1.1.1
-[1m[92m  Downloaded[0m ark-std v0.5.0
-[1m[92m  Downloaded[0m deranged v0.5.9
-[1m[92m  Downloaded[0m dtor-proc-macro v0.0.6
-[1m[92m  Downloaded[0m hmac v0.12.1
-[1m[92m  Downloaded[0m ark-ff-macros v0.5.0
-[1m[92m  Downloaded[0m ark-serialize-derive v0.5.0
-[1m[92m  Downloaded[0m enum-ordinalize-derive v4.4.2
-[1m[92m  Downloaded[0m fnv v1.0.7
-[1m[92m  Downloaded[0m downcast-rs v1.2.1
-[1m[92m  Downloaded[0m enum-ordinalize v4.4.2
-[1m[92m  Downloaded[0m hex v0.4.3
-[1m[92m  Downloaded[0m base16ct v0.2.0
-[1m[92m  Downloaded[0m darling_macro v0.20.11
-[1m[92m  Downloaded[0m derive_arbitrary v1.3.2
-[1m[92m  Downloaded[0m base64ct v1.8.3
-[1m[92m  Downloaded[0m block-buffer v0.12.3
-[1m[92m  Downloaded[0m crypto-common v0.1.6
-[1m[92m  Downloaded[0m digest v0.11.3
-[1m[92m  Downloaded[0m group v0.13.0
-[1m[92m  Downloaded[0m crypto-common v0.2.2
-[1m[92m  Downloaded[0m darling_macro v0.24.1
-[1m[92m  Downloaded[0m escape-bytes v0.1.1
-[1m[92m  Downloaded[0m ark-poly v0.5.0
-[1m[92m  Downloaded[0m ctor v0.5.0
-[1m[92m  Downloaded[0m ff v0.13.1
-[1m[92m  Downloaded[0m autocfg v1.5.2
-[1m[92m  Downloaded[0m bytes-lit v0.0.6
-[1m[92m  Downloaded[0m ctor-proc-macro v0.0.6
-[1m[92m  Downloaded[0m ark-serialize v0.5.0
-[1m[92m  Downloaded[0m hash32 v0.3.1
-[1m[92m  Downloaded[0m hex-literal v0.4.1
-[1m[92m  Downloaded[0m hybrid-array v0.4.16
-[1m[92m  Downloaded[0m arrayvec v0.7.9
-[1m[92m  Downloaded[0m dtor v0.1.1
-[1m[92m  Downloaded[0m heck v0.5.0
-[1m[92m  Downloaded[0m keccak v0.1.6
-[1m[92m  Downloaded[0m dyn-clone v1.0.20
-[1m[92m  Downloaded[0m itoa v1.0.19
-[1m[92m  Downloaded[0m cfg_eval v0.1.2
-[1m[92m  Downloaded[0m indexmap-nostd v0.4.0
-[1m[92m  Downloaded[0m quote v1.0.47
-[1m[92m  Downloaded[0m cfg-if v1.0.5
-[1m[92m  Downloaded[0m darling v0.20.11
-[1m[92m  Downloaded[0m data-encoding v2.11.1
-[1m[92m  Downloaded[0m ed25519 v2.2.3
-[1m[92m  Downloaded[0m either v1.19.0
-[1m[92m  Downloaded[0m num-integer v0.1.47
-[1m[92m  Downloaded[0m ppv-lite86 v0.2.21
-[1m[92m  Downloaded[0m strsim v0.11.1
-[1m[92m  Downloaded[0m bs58 v0.5.1
-[1m[92m  Downloaded[0m byteorder v1.5.1
-[1m[92m  Downloaded[0m cmov v0.5.4
-[1m[92m  Downloaded[0m const-oid v0.10.3
-[1m[92m  Downloaded[0m crypto-bigint v0.5.5
-[1m[92m  Downloaded[0m darling_core v0.20.11
-[1m[92m  Downloaded[0m heapless v0.9.4
-[1m[92m  Downloaded[0m iana-time-zone v0.1.65
-[1m[92m  Downloaded[0m keccak v0.2.4
-[1m[92m  Downloaded[0m paste v1.0.15
-[1m[92m  Downloaded[0m ark-ff v0.5.0
-[1m[92m  Downloaded[0m base64 v0.22.1
-[1m[92m  Downloaded[0m base64 v0.23.1
-[1m[92m  Downloaded[0m const-oid v0.9.6
-[1m[92m  Downloaded[0m ctutils v0.4.9
-[1m[92m  Downloaded[0m darling_core v0.24.1
-[1m[92m  Downloaded[0m der v0.7.10
-[1m[92m  Downloaded[0m digest v0.10.7
-[1m[92m  Downloaded[0m ed25519-dalek v2.2.0
-[1m[92m  Downloaded[0m elliptic-curve v0.13.8
-[1m[92m  Downloaded[0m ethnum v1.5.3
-[1m[92m  Downloaded[0m indexmap v1.9.3
-[1m[92m  Downloaded[0m k256 v0.13.4
-[1m[92m  Downloaded[0m log v0.4.35
-[1m[92m  Downloaded[0m module-lattice v0.2.7
-[1m[92m  Downloaded[0m schemars v0.8.22
-[1m[92m  Downloaded[0m serde_core v1.0.230
-[1m[92m  Downloaded[0m smallvec v1.16.7
-[1m[92m  Downloaded[0m der v0.8.3
-[1m[92m  Downloaded[0m hashbrown v0.12.3
-[1m[92m  Downloaded[0m hashbrown v0.15.5
-[1m[92m  Downloaded[0m hashbrown v0.17.2
-[1m[92m  Downloaded[0m indexmap v2.15.0
-[1m[92m  Downloaded[0m itertools v0.13.0
-[1m[92m  Downloaded[0m jiff-core v0.1.8
-[1m[92m  Downloaded[0m rand v0.8.8
-[1m[92m  Downloaded[0m semver v1.0.28
-[1m[92m  Downloaded[0m soroban-spec v30.1.0
-[1m[92m  Downloaded[0m soroban-spec-rust v30.1.0
-[1m[92m  Downloaded[0m serde v1.0.230
-[1m[92m  Downloaded[0m subtle v2.6.1
-[1m[92m  Downloaded[0m chrono v0.4.46
-[1m[92m  Downloaded[0m curve25519-dalek v5.1.0
-[1m[92m  Downloaded[0m time-core v0.1.9
-[1m[92m  Downloaded[0m time-macros v0.2.32
-[1m[92m  Downloaded[0m macro-string v0.1.4
-[1m[92m  Downloaded[0m jiff v0.2.46
-[1m[92m  Downloaded[0m soroban-builtin-sdk-macros v30.0.1
-[1m[92m  Downloaded[0m soroban-sdk-macros v30.1.0
-[1m[92m  Downloaded[0m thiserror v1.0.69
-[1m[92m  Downloaded[0m libc v0.2.192
-[1m[92m  Downloaded[0m thiserror-impl v1.0.69
-[1m[92m  Downloaded[0m time v0.3.55
-[1m[92m  Downloaded[0m memchr v2.8.4
-[1m[92m  Downloaded[0m num-conv v0.2.2
-[1m[92m  Downloaded[0m num-derive v0.4.2
-[1m[92m  Downloaded[0m ml-dsa v0.1.3
-[1m[92m  Downloaded[0m proc-macro2 v1.0.107
-[1m[92m  Downloaded[0m rand_core v0.6.4
-[1m[92m  Downloaded[0m num-bigint v0.4.8
-[1m[92m  Downloaded[0m num-traits v0.2.19
-[1m[92m  Downloaded[0m soroban-meta v30.1.0
-[1m[92m  Downloaded[0m rand_chacha v0.3.1
-[1m[92m  Downloaded[0m ref-cast v1.0.27
-[1m[92m  Downloaded[0m soroban-sdk v30.1.0
-[1m[92m  Downloaded[0m soroban-env-host v30.0.1
-[1m[92m  Downloaded[0m stellar-strkey v1.0.0
-[1m[92m  Downloaded[0m libm v0.2.16
-[1m[92m  Downloaded[0m version_check v0.9.5
-[1m[92m  Downloaded[0m visibility v0.1.1
-[1m[92m  Downloaded[0m signature v3.0.0
-[1m[92m  Downloaded[0m stable_deref_trait v1.2.1
-[1m[92m  Downloaded[0m signature v2.2.0
-[1m[92m  Downloaded[0m sponge-cursor v0.1.0
-[1m[92m  Downloaded[0m ref-cast-impl v1.0.27
-[1m[92m  Downloaded[0m rustc_version v0.4.1
-[1m[92m  Downloaded[0m spki v0.8.1
-[1m[92m  Downloaded[0m tinyvec v1.13.3
-[1m[92m  Downloaded[0m wasmi_arena v0.4.1
-[1m[92m  Downloaded[0m zeroize_derive v1.5.0
-[1m[92m  Downloaded[0m powerfmt v0.2.1
-[1m[92m  Downloaded[0m rfc6979 v0.4.0
-[1m[92m  Downloaded[0m sec1 v0.7.3
-[1m[92m  Downloaded[0m soroban-ledger-snapshot v30.1.0
-[1m[92m  Downloaded[0m zmij v1.0.23
-[1m[92m  Downloaded[0m zeroize v1.9.2
-[1m[92m  Downloaded[0m pkcs8 v0.11.0
-[1m[92m  Downloaded[0m primeorder v0.13.6
-[1m[92m  Downloaded[0m sha2 v0.10.9
-[1m[92m  Downloaded[0m soroban-env-macros v30.0.1
-[1m[92m  Downloaded[0m serde_with_macros v3.25.0
-[1m[92m  Downloaded[0m wasmi_core v0.13.0
-[1m[92m  Downloaded[0m spin v0.9.9
-[1m[92m  Downloaded[0m static_assertions v1.1.0
-[1m[92m  Downloaded[0m once_cell v1.21.4
-[1m[92m  Downloaded[0m pkcs8 v0.10.2
-[1m[92m  Downloaded[0m spki v0.7.3
-[1m[92m  Downloaded[0m serde_derive v1.0.230
-[1m[92m  Downloaded[0m soroban-env-common v30.0.1
-[1m[92m  Downloaded[0m schemars v0.9.0
-[1m[92m  Downloaded[0m unicode-ident v1.0.27
-[1m[92m  Downloaded[0m prettyplease v0.2.37
-[1m[92m  Downloaded[0m schemars v1.2.3
-[1m[92m  Downloaded[0m p256 v0.13.2
-[1m[92m  Downloaded[0m typenum v1.20.1
-[1m[92m  Downloaded[0m wasmparser-nostd v0.100.2
-[1m[92m  Downloaded[0m serde_json v1.0.157
-[1m[92m  Downloaded[0m soroban-wasmi v29.0.0
-[1m[92m  Downloaded[0m wasmparser v0.116.1
-[1m[92m  Downloaded[0m serde_with v3.25.0
-[1m[92m  Downloaded[0m syn v2.0.119
-[1m[92m  Downloaded[0m syn v3.0.10
-[1m[92m  Downloaded[0m zerocopy v0.8.66
-[1m[92m  Downloaded[0m shake v0.1.0
-[1m[92m  Downloaded[0m sha3 v0.10.9
-[1m[92m  Downloaded[0m stellar-xdr v30.0.0
-[1m[92m   Compiling[0m proc-macro2 v1.0.107
-[1m[92m   Compiling[0m unicode-ident v1.0.27
-[1m[92m   Compiling[0m quote v1.0.47
-[1m[92m   Compiling[0m version_check v0.9.5
-[1m[92m   Compiling[0m cfg-if v1.0.5
-[1m[92m   Compiling[0m typenum v1.20.1
-[1m[92m   Compiling[0m serde_core v1.0.230
-[1m[92m   Compiling[0m zmij v1.0.23
-[1m[92m   Compiling[0m serde v1.0.230
-[1m[92m   Compiling[0m serde_json v1.0.157
-[1m[92m   Compiling[0m syn v2.0.119
-[1m[92m   Compiling[0m syn v3.0.10
-[1m[92m   Compiling[0m generic-array v0.14.9
-[1m[92m   Compiling[0m itoa v1.0.19
-[1m[92m   Compiling[0m memchr v2.8.4
-[1m[92m   Compiling[0m subtle v2.6.1
-[1m[92m   Compiling[0m autocfg v1.5.2
-[1m[92m   Compiling[0m libc v0.2.192
-[1m[92m   Compiling[0m const-oid v0.9.6
-[1m[92m   Compiling[0m strsim v0.11.1
-[1m[92m   Compiling[0m ident_case v1.0.1
-[1m[92m   Compiling[0m getrandom v0.2.17
-[1m[92m   Compiling[0m num-traits v0.2.19
-[1m[92m   Compiling[0m semver v1.0.28
-[1m[92m   Compiling[0m rand_core v0.6.4
-[1m[92m   Compiling[0m cpufeatures v0.2.17
-[1m[92m   Compiling[0m darling_core v0.24.1
-[1m[92m   Compiling[0m byteorder v1.5.1
-[1m[92m   Compiling[0m heapless v0.9.4
-[1m[92m   Compiling[0m serde_derive v1.0.230
-[1m[92m   Compiling[0m hash32 v0.3.1
-[1m[92m   Compiling[0m zeroize_derive v1.5.0
-[1m[92m   Compiling[0m zeroize v1.9.2
-[1m[92m   Compiling[0m schemars v0.8.22
-[1m[92m   Compiling[0m crypto-common v0.1.6
-[1m[92m   Compiling[0m block-buffer v0.10.4
-[1m[92m   Compiling[0m stable_deref_trait v1.2.1
-[1m[92m   Compiling[0m zerocopy v0.8.66
-[1m[92m   Compiling[0m digest v0.10.7
-[1m[92m   Compiling[0m dyn-clone v1.0.20
-[1m[92m   Compiling[0m data-encoding v2.11.1
-[1m[92m   Compiling[0m darling_macro v0.24.1
-[1m[92m   Compiling[0m darling v0.24.1
-[1m[92m   Compiling[0m serde_with_macros v3.25.0
-[1m[92m   Compiling[0m cmov v0.5.4
-[1m[92m   Compiling[0m paste v1.0.15
-[1m[92m   Compiling[0m ctutils v0.4.9
-[1m[92m   Compiling[0m crate-git-revision v0.0.9
-[1m[92m   Compiling[0m hex v0.4.3
-[1m[92m   Compiling[0m stellar-strkey v1.0.0
-[1m[92m   Compiling[0m stellar-xdr v30.0.0
-[1m[92m   Compiling[0m cfg_eval v0.1.2
-[1m[92m   Compiling[0m rustc_version v0.4.1
-[1m[92m   Compiling[0m escape-bytes v0.1.1
-[1m[92m   Compiling[0m ethnum v1.5.3
-[1m[92m   Compiling[0m serde_with v3.25.0
-[1m[92m   Compiling[0m sha2 v0.10.9
-[1m[92m   Compiling[0m hybrid-array v0.4.16
-[1m[92m   Compiling[0m num-integer v0.1.47
-[1m[92m   Compiling[0m ppv-lite86 v0.2.21
-[1m[92m   Compiling[0m num-bigint v0.4.8
-[1m[92m   Compiling[0m rand_chacha v0.3.1
-[1m[92m   Compiling[0m rand v0.8.8
-[1m[92m   Compiling[0m enum-ordinalize-derive v4.4.2
-[1m[92m   Compiling[0m equivalent v1.0.3
-[1m[92m   Compiling[0m hashbrown v0.17.2
-[1m[92m   Compiling[0m ark-std v0.5.0
-[1m[92m   Compiling[0m enum-ordinalize v4.4.2
-[1m[92m   Compiling[0m der v0.7.10
-[1m[92m   Compiling[0m indexmap v2.15.0
-[1m[92m   Compiling[0m ark-serialize-derive v0.5.0
-[1m[92m   Compiling[0m ff v0.13.1
-[1m[92m   Compiling[0m ahash v0.8.17
-[1m[92m   Compiling[0m cpufeatures v0.3.2
-[1m[92m   Compiling[0m either v1.19.0
-[1m[92m   Compiling[0m base16ct v0.2.0
-[1m[92m   Compiling[0m arrayvec v0.7.9
-[1m[92m   Compiling[0m sec1 v0.7.3
-[1m[92m   Compiling[0m itertools v0.13.0
-[1m[92m   Compiling[0m ark-serialize v0.5.0
-[1m[92m   Compiling[0m group v0.13.0
-[1m[92m   Compiling[0m wasmparser v0.116.1
-[1m[92m   Compiling[0m educe v0.6.0
-[1m[92m   Compiling[0m ark-ff-macros v0.5.0
-[1m[92m   Compiling[0m crypto-common v0.2.2
-[1m[92m   Compiling[0m block-buffer v0.12.3
-[1m[92m   Compiling[0m signature v2.2.0
-[1m[92m   Compiling[0m crypto-bigint v0.5.5
-[1m[92m   Compiling[0m ark-ff-asm v0.5.0
-[1m[92m   Compiling[0m base64 v0.22.1
-[1m[92m   Compiling[0m libm v0.2.16
-[1m[92m   Compiling[0m allocator-api2 v0.2.22
-[1m[92m   Compiling[0m thiserror v1.0.69
-[1m[92m   Compiling[0m once_cell v1.21.4
-[1m[92m   Compiling[0m hashbrown v0.15.5
-[1m[92m   Compiling[0m elliptic-curve v0.13.8
-[1m[92m   Compiling[0m ark-ff v0.5.0
-[1m[92m   Compiling[0m digest v0.11.3
-[1m[92m   Compiling[0m hmac v0.12.1
-[1m[92m   Compiling[0m thiserror-impl v1.0.69
-[1m[92m   Compiling[0m rfc6979 v0.4.0
-[1m[92m   Compiling[0m curve25519-dalek v4.1.3
-[1m[92m   Compiling[0m derive_arbitrary v1.3.2
-[1m[92m   Compiling[0m num-derive v0.4.2
-[1m[92m   Compiling[0m curve25519-dalek-derive v0.1.1
-[1m[92m   Compiling[0m downcast-rs v1.2.1
-[1m[92m   Compiling[0m static_assertions v1.1.0
-[1m[92m   Compiling[0m indexmap-nostd v0.4.0
-[1m[92m   Compiling[0m wasmi_core v0.13.0
-[1m[92m   Compiling[0m wasmparser-nostd v0.100.2
-[1m[92m   Compiling[0m arbitrary v1.3.2
-[1m[92m   Compiling[0m ark-poly v0.5.0
-[1m[92m   Compiling[0m ark-ec v0.5.0
-[1m[92m   Compiling[0m ecdsa v0.16.9
-[1m[92m   Compiling[0m keccak v0.2.4
-[1m[92m   Compiling[0m curve25519-dalek v5.1.0
-[1m[92m   Compiling[0m soroban-env-common v30.0.1
-[1m[92m   Compiling[0m prettyplease v0.2.37
-[1m[92m   Compiling[0m wasmi_arena v0.4.1
-[1m[92m   Compiling[0m sponge-cursor v0.1.0
-[1m[92m   Compiling[0m smallvec v1.16.7
-[1m[92m   Compiling[0m spin v0.9.9
-[1m[92m   Compiling[0m fnv v1.0.7
-[1m[92m   Compiling[0m darling_core v0.20.11
-[1m[92m   Compiling[0m soroban-wasmi v29.0.0
-[1m[92m   Compiling[0m shake v0.1.0
-[1m[92m   Compiling[0m soroban-env-macros v30.0.1
-[1m[92m   Compiling[0m signature v3.0.0
-[1m[92m   Compiling[0m primeorder v0.13.6
-[1m[92m   Compiling[0m ed25519 v2.2.3
-[1m[92m   Compiling[0m module-lattice v0.2.7
-[1m[92m   Compiling[0m soroban-env-host v30.0.1
-[1m[92m   Compiling[0m keccak v0.1.6
-[1m[92m   Compiling[0m sha3 v0.10.9
-[1m[92m   Compiling[0m ml-dsa v0.1.3
-[1m[92m   Compiling[0m ed25519-dalek v2.2.0
-[1m[92m   Compiling[0m p256 v0.13.2
-[1m[92m   Compiling[0m darling_macro v0.20.11
-[1m[92m   Compiling[0m soroban-spec v30.1.0
-[1m[92m   Compiling[0m soroban-meta v30.1.0
-[1m[92m   Compiling[0m ark-bls12-381 v0.5.0
-[1m[92m   Compiling[0m ark-bn254 v0.5.0
-[1m[92m   Compiling[0m k256 v0.13.4
-[1m[92m   Compiling[0m soroban-builtin-sdk-macros v30.0.1
-[1m[92m   Compiling[0m dtor-proc-macro v0.0.6
-[1m[92m   Compiling[0m hex-literal v0.4.1
-[1m[92m   Compiling[0m dtor v0.1.1
-[1m[92m   Compiling[0m soroban-spec-rust v30.1.0
-[1m[92m   Compiling[0m darling v0.20.11
-[1m[92m   Compiling[0m soroban-sdk v30.1.0
-[1m[92m   Compiling[0m macro-string v0.1.4
-[1m[92m   Compiling[0m ctor-proc-macro v0.0.6
-[1m[92m   Compiling[0m heck v0.5.0
-[1m[92m   Compiling[0m ctor v0.5.0
-[1m[92m   Compiling[0m bytes-lit v0.0.6
-[1m[92m   Compiling[0m visibility v0.1.1
-[1m[92m   Compiling[0m soroban-sdk-macros v30.1.0
-[1m[92m   Compiling[0m soroban-ledger-snapshot v30.1.0
 [1m[92m   Compiling[0m boss-rules v0.1.0 (/home/runner/work/stellar-realms/stellar-realms/contracts/boss-rules)
 [1m[92m   Compiling[0m puzzle-rules v0.1.0 (/home/runner/work/stellar-realms/stellar-realms/contracts/puzzle-rules)
 [1m[92m   Compiling[0m registry v0.1.0 (/home/runner/work/stellar-realms/stellar-realms/contracts/registry)
-[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 1m 02s
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 3.08s
 [1m[92m     Running[0m unittests src/lib.rs (target/debug/build/boss-rules/c9bbc930140f75bf/out/boss_rules-c9bbc930140f75bf)
 
 running 7 tests
@@ -356,11 +10,11 @@ test test::idling_and_firing_without_dodging_always_lose ... ok
 test test::special_needs_30_points_and_recoil_blocks_fire ... ok
 test test::solver_wins_on_pseudo_random_seeds ... ok
 test test::winning_trace_for_one_seed_fails_for_another ... ok
-test test::rejects_bad_inputs ... ok
 test test::solver_wins_on_all_243_small_patterns ... ok
+test test::rejects_bad_inputs ... ok
 test test::vectors_from_shared_json_match_contract ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
 
 [1m[92m     Running[0m unittests src/lib.rs (target/debug/build/puzzle-rules/c02a9ae217910415/out/puzzle_rules-c02a9ae217910415)
 
@@ -372,50 +26,36 @@ test test::wrong_round_nonce_is_rejected ... ok
 test test::vectors_from_shared_json_match_contract ... ok
 test test::every_round_seed_is_solvable_by_the_mask ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
 [1m[92m     Running[0m unittests src/lib.rs (target/debug/build/registry/d304d6bc2d8afad3/out/registry-d304d6bc2d8afad3)
 
 running 22 tests
 test test::claim_without_player_auth_fails ... ok
+test test::buying_with_insufficient_balance_fails ... ok
 test test::each_puzzle_level_and_boss_awards_a_different_item ... ok
 test test::buying_a_cancelled_listing_fails ... ok
-test test::buying_with_insufficient_balance_fails ... ok
 test test::fixed_pair_of_players_a_moves_fail_for_b_both_games ... ok
 test test::list_and_buy_pays_seller_and_changes_owner_in_one_call ... ok
 test test::history_keeps_only_the_last_10_owners ... ok
-test test::list_and_cancel_validation ... ok
-test test::missing_quest_and_item_return_typed_errors ... ok
-test test::new_rules_contract_works_without_registry_change ... ok
-test test::measure_cpu_and_memory_of_winning_claim ... ok
-test test::puzzle_quest_claims_through_registry ... ok
-test test::puzzle_repeat_claims_with_new_rounds_mint_new_items ... FAILED
-test test::register_quest_starts_unverified_and_admin_can_verify ... ok
 test test::failed_attempts_are_unlimited_and_spend_no_xlm ... ok
+test test::missing_quest_and_item_return_typed_errors ... ok
+test test::measure_cpu_and_memory_of_winning_claim ... ok
+test test::new_rules_contract_works_without_registry_change ... ok
+test test::list_and_cancel_validation ... ok
+test test::puzzle_quest_claims_through_registry ... ok
+test test::puzzle_repeat_claims_with_new_rounds_mint_new_items ... ok
+test test::register_quest_starts_unverified_and_admin_can_verify ... ok
 test test::second_quest_does_not_reuse_first_id ... ok
 test test::owner_can_transfer_and_history_grows ... ok
 test test::losing_empty_oversized_unknown_unfinished_and_after_victory_moves_are_rejected ... ok
-test test::unauthorised_transfer_fails ... ok
 test test::transfer_cancels_listing ... ok
+test test::unauthorised_transfer_fails ... ok
 test test::winning_boss_claim_mints_item ... ok
 test test::same_wallet_can_repeat_a_claim_and_other_wallets_can_claim ... ok
 
-failures:
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
 
----- test::puzzle_repeat_claims_with_new_rounds_mint_new_items stdout ----
-
-thread 'test::puzzle_repeat_claims_with_new_rounds_mint_new_items' (4961) panicked at contracts/registry/src/test.rs:510:10:
-index out of bounds: the len is 8 but the index is 8
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
-Writing test snapshot file for test "test::puzzle_repeat_claims_with_new_rounds_mint_new_items" to "test_snapshots/test/puzzle_repeat_claims_with_new_rounds_mint_new_items.1.json".
-
-
-failures:
-    test::puzzle_repeat_claims_with_new_rounds_mint_new_items
-
-test result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
-
-[1m[91merror[0m: test failed, to rerun pass `-p registry --lib`
 [1m[92m   Doc-tests[0m boss_rules
 
 running 0 tests
@@ -434,6 +74,4 @@ running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-[1m[91merror[0m: 1 target failed:
-    `-p registry --lib`
-EXIT_STATUS=101
+EXIT_STATUS=0
