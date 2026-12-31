@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { listedItems, stroopsToXlm, xlmToStroops, type ListingView } from './registry.ts';
+import { xdr } from '@stellar/stellar-sdk';
+import {
+  listedItems,
+  stroopsToXlm,
+  submissionErrorDetail,
+  xlmToStroops,
+  type ListingView,
+} from './registry.ts';
 
 describe('market price conversion', () => {
   it('converts XLM to stroops', () => {
@@ -54,5 +61,20 @@ describe('market listings', () => {
   it('drops a listing whose seller is no longer the owner', () => {
     const rows = listedItems(items, { 1: listing(other, 10_000_000n) });
     expect(rows).toEqual([]);
+  });
+});
+
+describe('claim submission errors', () => {
+  it('shows the decoded result code when the network rejects a transaction', () => {
+    const result = new xdr.TransactionResult({
+      feeCharged: 100n,
+      result: xdr.TransactionResultResult.txTooLate(),
+      ext: xdr.TransactionResultExt.v0(),
+    });
+    expect(submissionErrorDetail(result)).toBe(' (result code: txTooLate)');
+  });
+
+  it('returns no detail when the network gave no error result', () => {
+    expect(submissionErrorDetail(undefined)).toBe('');
   });
 });

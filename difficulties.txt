@@ -1,62 +1,81 @@
-Difficulties and open issues
-============================
+Local environment notes and open checks
+========================================
 
-Date: 22 December 2026
+Last updated: 31 December 2026.
 
-1. Local Rust contract tests are blocked
-----------------------------------------
-Windows Application Control blocks the Rust build scripts.
-Command: cargo test
-Error: "An Application Control policy has blocked this file. (os error 4551)"
-This happens in the project target folder and in a temporary target folder.
-Cause: a security policy on this Windows machine. It cannot be bypassed.
-Effect: the contract tests (registry, boss-rules, puzzle-rules) have not
-been run on this machine.
+Earlier notes in this file described the state on 22 December 2026. Several of
+those items are now resolved. This version lists the current local limits and
+open checks.
 
-Plan: run the tests on GitHub Actions (Ubuntu).
-The workflow .github/workflows/ci.yml is already committed.
-It installs Rust, the wasm32v1-none target and Stellar CLI 30.1.0,
-then runs "stellar contract build" and "cargo test --workspace".
+1. Local Rust and Stellar CLI are blocked
+-----------------------------------------
+On this Windows machine, Application Control blocks the Rust build scripts and
+the Stellar CLI.
 
-2. GitHub Actions has not run yet
----------------------------------
-This project has no git remote and no GitHub CLI or login here.
-So the code has not been pushed, and the workflow cannot start.
-What the user must do:
-- Create an empty public repository on GitHub.
-- In Git Bash, in the project folder, run:
-    git remote add origin https://github.com/<YOUR-NAME>/<REPO>.git
-    git push -u origin main
-- Open the repository on GitHub, click Actions, then the CI run.
-Result of the contract tests: not known yet. They pass only if the run is green.
+- `cargo test` reports: "An Application Control policy has blocked this file.
+  (os error 4551)".
+- The Stellar CLI also cannot run here because of the same policy.
 
-3. Stellar CLI is not installed
--------------------------------
-The deploy script scripts/deploy.sh needs Stellar CLI 30.0.0 or newer.
-It also needs Rust with the wasm32v1-none target (already installed here,
-Rust 1.100.1) and a funded testnet account.
-The same Application Control policy may block stellar.exe.
-Do not turn off the security policy.
-Safe install option on Windows:
-    winget install --id Stellar.StellarCLI
-If the CLI is blocked, run the deploy from a GitHub Actions Ubuntu runner.
+Do not turn off the security policy. Contract tests and the deploy workflow
+run on GitHub Actions Ubuntu runners instead:
+.github/workflows/ci.yml runs "stellar contract build" and
+"cargo test --workspace";
+.github/workflows/deploy-testnet.yml runs scripts/deploy.sh.
 
-4. Testnet deploy, live site and manual checks are not done
------------------------------------------------------------
-Because of items 1-3, these steps from PLAN.md are still open:
-- Deploy the three contracts to Stellar testnet and record the contract IDs.
-- Mint a winning claim on testnet and show a losing claim is rejected.
-- Deploy the web site and measure the time to mint in a fresh browser.
-- View the Boss, Puzzle, Item and Market pages in a browser.
+Local web checks do run on this machine.
+
+2. Contracts are deployed on testnet
+------------------------------------
+The "Deploy testnet" workflow deployed the three contracts and registered both
+quests on 29 December 2026. The current IDs are recorded in
+web/src/deployed.contracts.json and the README table.
+
+Deployed IDs:
+- Registry:    CC5VJFQJ7J4I4P4PII42DE4JBKV4L5DWUUXJG6W26DNNHQKABHTJBG3A
+- Boss rules:  CDO525V3X54BMQRHWZHQQV53TXF2AFLFFS45DFDX3PUZK3TRHVQCUT3I
+- Puzzle rules: CAYXL5X7RHDGPTFRES76NXBHLPPBUFXDAO42ID2JSAICIIYIP645DZWB
+  (also listed in legacyPuzzleRules)
+- Native XLM pay token:
+  CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC
+
+Boss quest ID: 1. Puzzle quest ID: 2.
+
+The currently recorded puzzle contract uses the legacy seed and rune-only move
+format. The round-aware puzzle source is in the workspace but is not the
+active recorded deployment.
+
+3. Live check status
+--------------------
+An earlier testnet deployment was checked on 27 December 2026:
+- A losing boss claim was rejected in simulation and minted nothing.
+- A winning claim minted an item.
+- The claim transaction is linked in the README.
+
+A fresh end-to-end check against the 29 December deployment is still open.
+
+4. Frontend is not publicly deployed
+------------------------------------
+No public site URL exists yet. The build is a static site and can be deployed
+to Vercel with the root vercel.json, or to Netlify with base directory web,
+build command "npm run build", publish directory "dist" and the existing
+web/public/_redirects file.
+
+5. Open manual checks
+---------------------
+- Run a fresh claim and rejection check on the current contract IDs.
+- View all pages in a browser on desktop and phone sizes.
 - Buy an item from a second account.
-- Get feedback from real users and record it.
+- Measure the time to mint in a fresh browser on the public site.
+- Record feedback from real developers, including negative feedback.
 - Record the submission video.
 
-5. Smaller project checks
--------------------------
-- The web checks pass locally: npm run typecheck, npm test (15 tests),
-  npm run build.
-- I did not view the Market page or any page in a browser.
-- Contract cost test (CPU and memory of a 14-move claim) runs in CI;
-  its output is not checked yet.
-- README still says "not deployed yet" for the contract IDs.
+6. Web checks
+-------------
+The following commands pass locally:
+
+    cd web
+    npm run typecheck
+    npm test
+    npm run build
+
+The web tests run 63 tests in 6 files.

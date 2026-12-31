@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { artifactName, artifactSerial } from '../artifacts.ts';
 import { explorerTxUrl } from '../config.ts';
 import { useSession } from '../stellar/session.tsx';
 import { ClaimRejected, claimItem, type ClaimResult, type ClaimStatus } from '../stellar/registry.ts';
@@ -15,10 +16,12 @@ interface ClaimButtonProps {
   questId: number;
   moves: number[];
   label?: string;
+  /** Called when the player clicks "Claim another" after a mint. */
+  onClaimAnother?: () => void;
 }
 
 /** One button: simulate, sign, submit, confirm. Never shows success early. */
-export function ClaimButton({ questId, moves, label = 'Claim item' }: ClaimButtonProps) {
+export function ClaimButton({ questId, moves, label = 'Claim item', onClaimAnother }: ClaimButtonProps) {
   const { address, sign, refreshBalance } = useSession();
   const [status, setStatus] = useState<ClaimStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -47,9 +50,12 @@ export function ClaimButton({ questId, moves, label = 'Claim item' }: ClaimButto
   if (result) {
     return (
       <div className="card space-y-3">
-        <p className="font-pixel text-2xl leading-none font-bold uppercase">
-          Item #{result.itemId} minted for you.
-        </p>
+        <div>
+          <p className="font-pixel text-2xl leading-none font-bold uppercase">
+            {artifactName({ questId })} minted for you.
+          </p>
+          <p className="mt-1 font-mono text-xs text-ink/70">{artifactSerial(result.itemId)}</p>
+        </div>
         <div className="flex flex-wrap gap-3">
           <Link to={`/item/${result.itemId}`} className="btn-primary">
             Open the item
@@ -72,6 +78,7 @@ export function ClaimButton({ questId, moves, label = 'Claim item' }: ClaimButto
               setResult(null);
               setStatus(null);
               setError(null);
+              onClaimAnother?.();
             }}
           >
             Claim another
