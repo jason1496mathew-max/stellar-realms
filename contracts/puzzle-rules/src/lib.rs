@@ -5,11 +5,17 @@ use soroban_sdk::{contract, contractimpl, Address, Bytes, Env, Vec};
 
 pub const RUNES: usize = 8;
 
-/// Seed = sha256( XDR of player address as ScVal || quest_id as 4 bytes big-endian ).
-pub fn compute_seed(env: &Env, player: &Address, quest_id: u32) -> [u8; 32] {
+/// First value of a round-aware move list: ASCII "RSM1". It cannot be a rune
+/// index, so legacy moves (rune indices only) are rejected and easy to spot.
+pub const MOVE_MARKER: u32 = 0x5253_4D31;
+
+/// Round-aware seed = sha256( XDR of player address as ScVal || quest_id as 4
+/// bytes big-endian || round as 4 bytes big-endian ).
+pub fn compute_round_seed(env: &Env, player: &Address, quest_id: u32, round: u32) -> [u8; 32] {
     let mut data = Bytes::new(env);
     data.append(&player.to_xdr(env));
     data.append(&Bytes::from_array(env, &quest_id.to_be_bytes()));
+    data.append(&Bytes::from_array(env, &round.to_be_bytes()));
     env.crypto().sha256(&data).to_array()
 }
 
@@ -69,17 +75,26 @@ pub struct PuzzleRules;
 #[contractimpl]
 impl PuzzleRules {
     /// Rules interface shared by every game.
+    ///
+    /// Move layout: [MOVE_MARKER, 1..=8 rune indices, round]. The contract
+    /// rebuilds the seed and the target from (player, quest_id, round); it
+    /// never trusts values from the frontend.
     pub fn verify(env: Env, player: Address, quest_id: u32, moves: Vec<u32>) -> bool {
         let len = moves.len() as usize;
-        if len == 0 || len > RUNES {
+        if len < 3 || len > RUNES + 2 {
             return false;
         }
-        let seed = compute_seed(&env, &player, quest_id);
-        let mut buf = [0u32; RUNES];
-        for (i, slot) in buf.iter_mut().enumerate().take(len) {
-            *slot = moves.get_unchecked(i as u32);
+        if moves.get_unchecked(0) != MOVE_MARKER {
+            return false;
         }
-        puzzle_win(&seed, &buf[..len])
+        let round = moves.get_unchecked((len - 1) as u32);
+        let seed = compute_round_seed(&env, &player, quest_id, round);
+        let rune_count = len - 2;
+        let mut buf = [0u32; RUNES];
+        for i in 0..rune_count {
+            buf[i] = moves.get_unchecked((i + 1) as u32);
+        }
+        puzzle_win(&seed, &buf[..rune_count])
     }
 }
 

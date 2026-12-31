@@ -389,7 +389,7 @@ export function MarketPage() {
                 <span className="text-sm text-haze">Seller: {shortAddress(listing.seller)}</span>
               </div>
             ) : (
-              <p className="text-sm text-ink/70">This item is not for sale.</p>
+              <p className="text-sm text-ink/70">Not currently listed for sale.</p>
             )}
           </Panel>
 

@@ -64,15 +64,18 @@ fn register_puzzle_quest(env: &Env, client: &RegistryClient, creator: &Address) 
     (id, rules)
 }
 
-fn puzzle_solution(env: &Env, player: &Address, quest_id: u32) -> Vec<u32> {
-    let seed = puzzle_rules::compute_seed(env, player, quest_id);
+/// Round-aware puzzle moves: [MOVE_MARKER, runes..., round].
+fn puzzle_solution(env: &Env, player: &Address, quest_id: u32, round: u32) -> Vec<u32> {
+    let seed = puzzle_rules::compute_round_seed(env, player, quest_id, round);
     let mask = puzzle_rules::target_mask(&seed);
     let mut moves = std::vec::Vec::new();
+    moves.push(puzzle_rules::MOVE_MARKER);
     for i in 0..8u32 {
         if mask & (1 << i) != 0 {
             moves.push(i);
         }
     }
+    moves.push(round);
     to_vec32(env, &moves)
 }
 
@@ -327,15 +330,7 @@ fn same_wallet_can_repeat_a_claim_and_other_wallets_can_claim() {
 
     // The same wallet can claim on a different quest.
     let (quest2, _rules2) = register_puzzle_quest(&env, &client, &creator);
-    let seed2 = puzzle_rules::compute_seed(&env, &player, quest2);
-    let mask = puzzle_rules::target_mask(&seed2);
-    let mut puzzle_moves = std::vec::Vec::new();
-    for i in 0..8u32 {
-        if mask & (1 << i) != 0 {
-            puzzle_moves.push(i);
-        }
-    }
-    let fourth = client.claim(&player, &quest2, &to_vec32(&env, &puzzle_moves));
+    let fourth = client.claim(&player, &quest2, &puzzle_solution(&env, &player, quest2, 5));
     assert_eq!(fourth, 4);
 }
 
@@ -449,22 +444,71 @@ fn puzzle_quest_claims_through_registry() {
     let creator = Address::generate(&env);
     let player = Address::generate(&env);
     let (quest_id, _rules) = register_puzzle_quest(&env, &client, &creator);
-    let seed = puzzle_rules::compute_seed(&env, &player, quest_id);
-    let mask = puzzle_rules::target_mask(&seed);
-    let mut solution = std::vec::Vec::new();
-    for i in 0..8u32 {
-        if mask & (1 << i) != 0 {
-            solution.push(i);
-        }
-    }
-    // Wrong sum is rejected.
-    let mut wrong = solution.clone();
-    wrong.pop();
+    let round = 7u32;
+    let solution = puzzle_solution(&env, &player, quest_id, round);
+    let solution_std = vec_to_std(&solution);
+    // Wrong sum is rejected: drop one rune but keep the marker and the round.
+    let mut wrong = solution_std.clone();
+    wrong.remove(1);
     assert_invalid(client.try_claim(&player, &quest_id, &to_vec32(&env, &wrong)));
-    // Correct solution mints.
-    let item_id = client.claim(&player, &quest_id, &to_vec32(&env, &solution));
+    // Legacy moves without the marker are rejected.
+    let legacy = to_vec32(&env, &[0u32, 1, 7]);
+    assert_invalid(client.try_claim(&player, &quest_id, &legacy));
+    // Correct round-aware solution mints and stores the full move list.
+    let item_id = client.claim(&player, &quest_id, &solution);
     let item = client.get_item(&item_id);
-    assert_eq!(vec_to_std(&item.moves), solution);
+    assert_eq!(vec_to_std(&item.moves), solution_std);
+}
+
+#[test]
+fn puzzle_repeat_claims_with_new_rounds_mint_new_items() {
+    let env = Env::default();
+    let (_admin, _token, _registry, client) = setup(&env);
+    let creator = Address::generate(&env);
+    let player = Address::generate(&env);
+    let (quest_id, _rules) = register_puzzle_quest(&env, &client, &creator);
+
+    let round_a = 101u32;
+    let seed_a = puzzle_rules::compute_round_seed(&env, &player, quest_id, round_a);
+    let target_a = puzzle_rules::puzzle_target(&seed_a);
+    let mut round_b = 202u32;
+    while puzzle_rules::puzzle_target(&puzzle_rules::compute_round_seed(
+        &env, &player, quest_id, round_b,
+    )) == target_a
+    {
+        round_b += 1;
+    }
+
+    let items_before = client.get_item_count();
+    let first_moves = puzzle_solution(&env, &player, quest_id, round_a);
+    let second_moves = puzzle_solution(&env, &player, quest_id, round_b);
+
+    // The same wallet claims twice with two different rounds and gets two items.
+    let first = client.claim(&player, &quest_id, &first_moves);
+    let second = client.claim(&player, &quest_id, &second_moves);
+    assert_eq!(client.get_item_count(), items_before + 2);
+    assert_ne!(first, second);
+    assert_ne!(vec_to_std(&first_moves), vec_to_std(&second_moves));
+
+    // Old moves re-labelled with the new round are rejected.
+    let mut stale = vec_to_std(&first_moves);
+    let last = stale.len() - 1;
+    stale[last] = round_b;
+    assert_invalid(client.try_claim(&player, &quest_id, &to_vec32(&env, &stale)));
+
+    // An incorrect nonce fails: keep the runes but change the round.
+    let seed_b = puzzle_rules::compute_round_seed(&env, &player, quest_id, round_b);
+    let target_b = puzzle_rules::puzzle_target(&seed_b);
+    let mut wrong_round = round_b + 1;
+    while puzzle_rules::puzzle_target(&puzzle_rules::compute_round_seed(
+        &env, &player, quest_id, wrong_round,
+    )) == target_b
+    {
+        wrong_round += 1;
+    }
+    let mut wrong = vec_to_std(&second_moves);
+    wrong[last] = wrong_round;
+    assert_invalid(client.try_claim(&player, &quest_id, &to_vec32(&env, &wrong)));
 }
 
 #[test]
@@ -509,8 +553,8 @@ fn each_puzzle_level_and_boss_awards_a_different_item() {
     let (puzzle2, rules2) = register_puzzle_quest(&env, &client, &creator);
     let (boss, rules_boss) = register_boss_quest(&env, &client, &creator);
 
-    let item1 = client.claim(&player, &puzzle1, &puzzle_solution(&env, &player, puzzle1));
-    let item2 = client.claim(&player, &puzzle2, &puzzle_solution(&env, &player, puzzle2));
+    let item1 = client.claim(&player, &puzzle1, &puzzle_solution(&env, &player, puzzle1, 11));
+    let item2 = client.claim(&player, &puzzle2, &puzzle_solution(&env, &player, puzzle2, 12));
     let seed = boss_rules::compute_seed(&env, &player, boss);
     let item3 = client.claim(&player, &boss, &to_vec32(&env, &boss_winning_moves(&seed)));
 

@@ -15,10 +15,12 @@ interface ClaimButtonProps {
   questId: number;
   moves: number[];
   label?: string;
+  /** Called when the player clicks "Claim another" after a mint. */
+  onClaimAnother?: () => void;
 }
 
 /** One button: simulate, sign, submit, confirm. Never shows success early. */
-export function ClaimButton({ questId, moves, label = 'Claim item' }: ClaimButtonProps) {
+export function ClaimButton({ questId, moves, label = 'Claim item', onClaimAnother }: ClaimButtonProps) {
   const { address, sign, refreshBalance } = useSession();
   const [status, setStatus] = useState<ClaimStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -72,6 +74,7 @@ export function ClaimButton({ questId, moves, label = 'Claim item' }: ClaimButto
               setResult(null);
               setStatus(null);
               setError(null);
+              onClaimAnother?.();
             }}
           >
             Claim another

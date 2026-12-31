@@ -6,6 +6,7 @@ import { PageHeader } from '../components/ui/PageHeader.tsx';
 import { Panel } from '../components/ui/Panel.tsx';
 import {
   BOSS_RULES_ID,
+  LEGACY_PUZZLE_RULES_IDS,
   PUZZLE_RULES_ID,
   contractsReady,
   explorerAccountUrl,
@@ -15,7 +16,9 @@ import {
 import {
   RUNES,
   TICK_MS,
+  computePuzzleSeed,
   computeSeed,
+  decodePuzzleMoves,
   puzzleTarget,
   puzzleWin,
   replaySteps,
@@ -97,11 +100,19 @@ export function ItemPage() {
 
   const seed = computeSeed(item.originalEarner, item.questId);
   const isBoss = BOSS_RULES_ID !== null && item.rules === BOSS_RULES_ID;
-  const isPuzzle = PUZZLE_RULES_ID !== null && item.rules === PUZZLE_RULES_ID;
+  const isPuzzle =
+    (PUZZLE_RULES_ID !== null && item.rules === PUZZLE_RULES_ID) ||
+    LEGACY_PUZZLE_RULES_IDS.includes(item.rules);
   const bossSim = isBoss ? simulateBoss(seed, item.moves) : null;
   const replay = isBoss ? replaySteps(seed, item.moves) : [];
+  // Old puzzle items store rune indices only. Round-aware items start with the marker.
+  const decodedPuzzle = isPuzzle ? decodePuzzleMoves(item.moves) : null;
+  const puzzleSeed = decodedPuzzle
+    ? computePuzzleSeed(item.originalEarner, item.questId, decodedPuzzle.round)
+    : seed;
+  const puzzleMoves = decodedPuzzle ? decodedPuzzle.runes : item.moves;
   const puzzleSum = isPuzzle
-    ? item.moves.reduce((acc, i) => acc + runeValues(seed)[i], 0)
+    ? puzzleMoves.reduce((acc, i) => acc + (runeValues(puzzleSeed)[i] ?? 0), 0)
     : 0;
   const art: SpaceArtType = isBoss ? 'boss' : isPuzzle ? 'rune' : 'shard';
 
@@ -162,7 +173,7 @@ export function ItemPage() {
           <Field label="Minted">
             {new Date(item.timestamp * 1000).toLocaleString()}
           </Field>
-          <Field label="Winning moves">{item.moves.join(', ')}</Field>
+          <Field label="Winning moves">{isPuzzle ? puzzleMoves.join(', ') : item.moves.join(', ')}</Field>
         </div>
       </Panel>
 
@@ -194,12 +205,13 @@ export function ItemPage() {
         {isPuzzle && (
           <div className="space-y-2 text-sm">
             <p>
-              Runes chosen: {item.moves.join(', ')}. Sum {puzzleSum}, target {puzzleTarget(seed)}.
+              {decodedPuzzle ? `Round ${decodedPuzzle.round}. ` : ''}
+              Runes chosen: {puzzleMoves.join(', ')}. Sum {puzzleSum}, target {puzzleTarget(puzzleSeed)}.
             </p>
             <p className="font-bold uppercase">
-              {puzzleWin(seed, item.moves) ? 'The sum matches the target.' : 'The sum does not match.'}
+              {puzzleWin(puzzleSeed, puzzleMoves) ? 'The sum matches the target.' : 'The sum does not match.'}
             </p>
-            <p className="text-ink/60">Rune values: {runeValues(seed).slice(0, RUNES).join(', ')}</p>
+            <p className="text-ink/60">Rune values: {runeValues(puzzleSeed).slice(0, RUNES).join(', ')}</p>
           </div>
         )}
         {!bossSim && !isPuzzle && (

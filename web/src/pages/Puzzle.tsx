@@ -5,9 +5,12 @@ import { PageHeader } from '../components/ui/PageHeader.tsx';
 import { PUZZLE_QUEST_ID, contractsReady } from '../config.ts';
 import {
   RUNES,
-  computeSeed,
+  computePuzzleSeed,
+  encodePuzzleMoves,
+  freshPuzzleChallenge,
   puzzleTarget,
   puzzleWin,
+  randomRoundU32,
   runeValues,
 } from '../rules/index.ts';
 import { useSession } from '../stellar/session.tsx';
@@ -22,12 +25,16 @@ export function PuzzlePage() {
 
   // Counts for minting only with an account and deployed contracts; otherwise a practice puzzle.
   const counts = Boolean(address && questId && contractsReady());
+  const [round, setRound] = useState<number>(() => randomRoundU32());
   const [practice, setPractice] = useState<Uint8Array>(() =>
     crypto.getRandomValues(new Uint8Array(32)),
   );
   const seed = useMemo(
-    () => (counts && address && questId ? computeSeed(address, questId) : practice),
-    [counts, address, questId, practice],
+    () =>
+      counts && address && questId
+        ? computePuzzleSeed(address, questId, round)
+        : practice,
+    [counts, address, questId, round, practice],
   );
   const values = useMemo(() => runeValues(seed), [seed]);
   const target = useMemo(() => puzzleTarget(seed), [seed]);
@@ -44,6 +51,14 @@ export function PuzzlePage() {
       if (prev.length >= RUNES) return prev;
       return [...prev, index];
     });
+  }
+
+  /** After a minted claim: make a new round with a different target. */
+  function newChallenge(): void {
+    if (!address || !questId) return;
+    const next = freshPuzzleChallenge(address, questId, { round, target });
+    setRound(next.round);
+    setChosen([]);
   }
 
   return (
@@ -115,7 +130,11 @@ export function PuzzlePage() {
                 {won ? 'The runes match. Claim your item.' : 'Claim check: the contract verifies your runes.'}
               </p>
               {counts && questId ? (
-                <ClaimButton questId={questId} moves={chosen} />
+                <ClaimButton
+                  questId={questId}
+                  moves={encodePuzzleMoves(chosen, round)}
+                  onClaimAnother={newChallenge}
+                />
               ) : (
                 <div className="space-y-3">
                   <p className="border-2 border-dashed border-ink p-3 text-sm">

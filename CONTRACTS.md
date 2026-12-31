@@ -4,9 +4,16 @@
     verify(player: Address, quest_id: u32, moves: Vec<u32>) -> bool
 Pure and deterministic. Returns false (never panics) for any bad input.
 
-## Seed
+## Seed (boss)
     seed = sha256( XDR of player address as ScVal || quest_id as 4 bytes big-endian )
 TypeScript must produce identical bytes. Prove it with shared/vectors.json.
+
+## Seed (Rune Sum puzzle, round-aware)
+    seed = sha256( XDR of player address as ScVal || quest_id as 4 bytes big-endian || round as 4 bytes big-endian )
+Round-aware moves: `[MOVE_MARKER (0x52534D31), 1..8 rune indices, round]`.
+The contract rebuilds the seed and target from `(player, quest_id, round)`.
+Legacy rune-only moves are rejected. The old puzzle quest (quest 2, old rules
+contract) keeps the old seed and rune-only moves for existing items.
 
 ## Boss rules
 - Player HP 100, boss HP 140. Moves: 0 = Attack, 1 = Block. 1 to 14 moves.
@@ -22,9 +29,9 @@ Why this is fair: blocking every Heavy and attacking otherwise wins within 11 tu
 ## Puzzle rules ("Rune Sum")
 - Eight runes: value i = 1 + (seed[i] % 20), for i 0 to 7.
 - mask = seed[8] | 0x81. Target = sum of the values whose bit is set in mask.
-- Moves are the chosen rune indices: 1 to 8, each 0 to 7, no repeats.
-- Return true if the chosen values sum to the target.
-Always solvable, and seeded per player.
+- Moves layout: marker, 1 to 8 chosen rune indices (each 0 to 7, no repeats), then the round nonce.
+- Return true if the chosen values sum to the target for that round.
+Always solvable, seeded per player, quest and round. A new round gives a new puzzle.
 
 ## Registry
 Constructor: `admin`, `pay_token` (native XLM asset contract).

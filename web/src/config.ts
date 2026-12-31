@@ -37,6 +37,21 @@ function idOrNull(value: string | undefined): number | null {
   return Number.isInteger(n) && n > 0 ? n : null;
 }
 
+function stringList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((item): item is string => typeof item === 'string' && item.trim() !== '')
+    .map((item) => item.trim());
+}
+
+/**
+ * Earlier puzzle rules contract IDs. Old puzzle items stay readable and their
+ * replay keeps the old seed rule. The deploy step records previous IDs here.
+ */
+export const LEGACY_PUZZLE_RULES_IDS: string[] = stringList(
+  (deployed as unknown as Record<string, unknown>).legacyPuzzleRules,
+);
+
 export const BOSS_QUEST_ID = idOrNull(import.meta.env.VITE_BOSS_QUEST_ID) ?? idOrNull(String(deployed.bossQuestId));
 export const PUZZLE_QUEST_ID =
   idOrNull(import.meta.env.VITE_PUZZLE_QUEST_ID) ?? idOrNull(String(deployed.puzzleQuestId));
