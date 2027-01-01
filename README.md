@@ -6,11 +6,13 @@ contract checks those moves on chain.
 
 Stellar Realms is a real-time boss fight. Rune Sum is a small puzzle. Both use
 the same registry contract and prove that a new game can be added without
-changing the registry.
+changing the registry. Stellar Realms is intended for players interested in
+space-themed games, skill-based challenges, digital collectibles and
+blockchain-powered gaming.
 
 ## Live demo and network
 
-- **Frontend:** not publicly deployed yet. See [Deploy the frontend](#deploy-the-frontend).
+- **Frontend:** https://stellar-realms.vercel.app/
 - **Network:** Stellar testnet only. No real value.
 - **Backend:** none. The site is a static build and reads and writes the chain directly.
 
@@ -224,8 +226,10 @@ A live check against an earlier testnet deployment ran on 27 Dec 2026:
 
 A losing claim never sends a transaction, so there is no hash for it. The
 contract IDs in the table above were recorded by a later deploy on 29 Dec
-2026. A fresh end-to-end check against those IDs is still needed before
-showing the final deployment.
+2026. The deployed Vercel frontend at https://stellar-realms.vercel.app/ and
+its Stellar testnet functionality have now been tested, including wallet
+connection, claims, repeat claims, Realm Warden achievement claims, marketplace
+listings, purchases and ownership transfers.
 
 ## Deploy the frontend
 
@@ -284,7 +288,6 @@ is in `contracts/puzzle-rules/src/lib.rs`.
 - Extra wallets can claim extra items, and the same wallet can claim the same
   quest reward again.
 - The contracts are unaudited and run on Stellar testnet only.
-- The current frontend has not been publicly deployed.
 - The explorer map's progress is local demo state, not on chain. Aurora-9 and
   Vespera are under preparation and show a notice when scanned.
 - The current deployed puzzle contract uses the legacy seed and rune-only move
