@@ -368,11 +368,6 @@ export function BossPage() {
 
       {phase === 'lost' && (
         <div className="card space-y-3">
-          <img
-            src="/art/game-over.jpg"
-            alt="Game over"
-            className="rpg-frame h-auto w-44 max-w-full"
-          />
           <p className="font-pixel text-2xl leading-none font-bold uppercase">
             {hud.playerHp <= 0 ? 'You fell. Nothing can be minted.' : 'Time ran out. The Warden still stands.'}
           </p>
